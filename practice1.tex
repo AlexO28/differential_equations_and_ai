@@ -1,0 +1,176 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% Настройка кириллицы для стандартного pdflatex
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[shorthands=off,russian]{babel}% Математика и графика
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+
+% Цветовая палитра (стиль ИТМО / современный научный минимализм)
+\definecolor{itmoBlue}{RGB}{25, 70, 186}
+\definecolor{itmoDark}{RGB}{20, 30, 55}
+\definecolor{accentRed}{RGB}{230, 57, 70}
+\definecolor{accentTeal}{RGB}{42, 157, 143}
+\definecolor{lightBg}{RGB}{244, 246, 250}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamercolor{structure}{fg=itmoBlue}
+\setbeamercolor{frametitle}{bg=itmoDark, fg=white}
+\setbeamercolor{title}{bg=itmoDark, fg=white}
+\setbeamercolor{block title}{bg=itmoBlue, fg=white}
+\setbeamercolor{block body}{bg=lightBg, fg=black}
+\setbeamercolor{block title alerted}{bg=accentRed, fg=white}
+\setbeamercolor{block body alerted}{bg=lightBg, fg=black}
+\setbeamercolor{block title example}{bg=accentTeal, fg=white}
+\setbeamercolor{block body example}{bg=lightBg, fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+% Настройка блока кода Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{itmoBlue}\bfseries,
+    stringstyle=\color{accentTeal},
+    commentstyle=\color{gray}\itshape,
+    backgroundcolor=\color{lightBg},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true
+}
+
+% Метаданные лекции
+\title[Практика 1. Язык описания мира]{Дифференциальные уравнения как язык описания мира}
+\author{Алексей Валерианович Осипов\inst{1}}
+\institute{
+	\inst{1}
+	USETECH
+}
+\date{февраль 2027}
+
+\begin{document}
+
+% Слайд 1: Титульный
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Слайд 3: Шаг 1
+\begin{frame}{Шаг 1. Сведение моделей к векторному виду}
+    Переведите каждую задачу в стандартную форму $\dot{x} = f(t, x)$ (или автономную $\dot{x} = f(x)$) и укажите размерность фазового пространства $d$:
+
+    \begin{enumerate}
+        \item \textbf{Оптимизатор Heavy Ball (Momentum):}
+        \[
+            \ddot{y} + \gamma \dot{y} + \nabla L(y) = 0, \qquad y \in \mathbb{R}^n.
+        \]
+        \item \textbf{Неавтономный затухающий маятник с внешней силой:}
+        \[
+            \ddot{\theta} + \gamma e^{-t}\dot{\theta} + \sin\theta = A\cos(\Omega t).
+        \]
+        \textit{Требование:} исключить явную зависимость от $t$, расширив пространство состояний.
+        \item \textbf{Уравнение третьего порядка (рывок / jerk):}
+        \[
+            \dddot{y} + y\ddot{y} - \dot{y}^2 = 0.
+        \]
+    \end{enumerate}
+\end{frame}
+
+% Слайд 4: Шаг 2
+\begin{frame}{Шаг 2. Три базовые модели на доске}
+    Для каждой модели: (а) найдите положения равновесия $f(x^*) = 0$ и нарисуйте фазовую прямую; (б) выведите аналитическое решение $x(t)$.
+
+    \begin{enumerate}
+        \item \textbf{Рост/распад с порогом (модель утечки):}
+        \[
+            \dot{x} = k x - b, \qquad x(0) = x_0 \quad (k > 0, \; b > 0).
+        \]
+        \item \textbf{Логистическое уравнение Ферхюльста:}
+        \[
+            \dot{x} = r x \left(1 - \frac{x}{K}\right), \qquad x(0) = x_0 \in (0, K).
+        \]
+        \textit{Вопрос:} при каком значении $x$ скорость роста $\dot{x}$ максимальна?
+        \item \textbf{Линейное неоднородное ОДУ (ядро непрерывной SSM):}
+        \[
+            \dot{x} = -\alpha x + u_0 e^{-\beta t}, \qquad x(0) = x_0 \quad (\alpha > 0, \; \beta > 0).
+        \]
+        \textit{Задание:} разберите случаи $\beta \neq \alpha$ и резонанс $\beta = \alpha$.
+    \end{enumerate}
+\end{frame}
+
+% Слайд 5: Шаг 3
+\begin{frame}{Шаг 3. Границы применимости теории}
+    \begin{enumerate}
+        \item \textbf{Проверка условия Липшица:} классифицируйте функции (глобально липшицева, локально липшицева, не липшицева в нуле):
+        \[
+            f_1(x) = \tanh(Wx + b), \quad f_2(x) = x^3, \quad f_3(x) = |x|^{2/3}, \quad f_4(x) = \max(0, x).
+        \]
+        \item \textbf{Итерации Пикара вручную:} для задачи $\dot{x} = 2t(1 + x)$, $x(0) = 0$ вычислите $x^{(0)}(t), x^{(1)}(t), x^{(2)}(t), x^{(3)}(t)$ по схеме
+        \[
+            x^{(k+1)}(t) = x_0 + \int_{0}^{t} f\big(s, x^{(k)}(s)\big)\,ds.
+        \]
+        \item \textbf{Точное время взрыва:} найдите $T^*(x_0)$ такое, что $\lim_{t \to T^*} x(t) = +\infty$ для
+        \[
+            \dot{x} = 1 + x^2, \qquad x(0) = x_0.
+        \]
+    \end{enumerate}
+\end{frame}
+
+% Слайд 6: Шаг 4 (Python)
+\begin{frame}{Шаг 4. Геометрия потока в Python}
+    \textbf{Задание 4.1. Фазовый портрет нелинейного маятника ($\gamma = 0.25$):}
+    \[
+        \dot{x}_1 = x_2, \qquad \dot{x}_2 = -\sin x_1 - \gamma x_2.
+    \]
+    \begin{itemize}
+        \item Построить векторное поле (\texttt{quiver}) и интегральные кривые (\texttt{streamplot}) на области $[-2\pi, 2\pi] \times [-3, 3]$.
+        \item Интегрировать \texttt{solve\_ivp} на $t \in [0, 20]$ из $[0.5, 0.0]$ и $[-5.5, 2.7]$.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \textbf{Задание 4.2. Гомеоморфизм потока Neural ODE в $\mathbb{R}^2$:}
+    \begin{itemize}
+        \item Задать гладкое автономное поле $f(x) = W_2 \tanh(W_1 x + b_1)$.
+        \item Проинтегрировать $N = 80$ точек с единичной окружности до $T = 3.0$.
+        \item Отрисовать контур при $t \in \{0, 1, 2, 3\}$ и проверить отсутствие самопересечений.
+    \end{itemize}
+\end{frame}
+
+% Слайд 7: Шаг 5 (Python)
+\begin{frame}{Шаг 5. Краш-тесты численных солверов}
+    \begin{enumerate}
+        \item \textbf{Взрыв решения:} решить $\dot{x} = x^2$, $x(0) = 1$ на $t \in [0, 2]$. Исследовать \texttt{sol.status}, \texttt{sol.message}, \texttt{sol.t[-1]}, \texttt{sol.nfev} и сравнить с $x(t) = \frac{1}{1-t}$.
+        \item \textbf{Потеря единственности:} решить $\dot{x} = \sqrt{|x|}$ на $t \in [0, 3]$ из $x_0 = 0$ и из $x_0 = 10^{-14}$. Наложить на семейство аналитических решений
+        \[
+            x_T(t) = \frac{1}{4}\max(0, t - T)^2, \qquad T \in \{0, 0.5, 1.0, 1.5\}.
+        \]
+        \item \textbf{Уравнение в вариациях:} для $\dot{x} = rx(1 - x/K)$ решить совместно систему для $x(t)$ и $J(t) = \frac{\partial x(t)}{\partial x_0}$:
+        \[
+            \dot{J} = r\left(1 - \frac{2x}{K}\right)J, \qquad J(0) = 1.
+        \]
+        Сравнить $J(T)$ с аналитической производной и конечной разностью ($\varepsilon = 10^{-7}$).
+    \end{enumerate}
+\end{frame}
+
+% Слайд 8: Контрольные ответы
+\begin{frame}{Ключи для самопроверки}
+    \begin{itemize}
+        \item \textbf{Шаг 1.2:} размерность автономной системы $d = 3$ ($x_3 = t$, $\dot{x}_3 = 1$).
+        \item \textbf{Шаг 2.1:} $x(t) = \frac{b}{k} + \left(x_0 - \frac{b}{k}\right)e^{kt}$; порог смены поведения $x_0 = b/k$.
+        \item \textbf{Шаг 2.2:} $x(t) = \frac{K}{1 + \left(\frac{K - x_0}{x_0}\right)e^{-rt}}$; максимум скорости в $x = K/2$.
+        \item \textbf{Шаг 2.3 ($\beta = \alpha$):} $x(t) = (x_0 + u_0 t)e^{-\alpha t}$.
+        \item \textbf{Шаг 3.1:} $f_1, f_4$ — глобально липшицевы ($L = |W|$ и $L = 1$); $f_2$ — локально липшицева; $f_3$ — не липшицева в нуле.
+        \item \textbf{Шаг 3.2:} $x^{(3)}(t) = t^2 + \frac{t^4}{2!} + \frac{t^6}{3!} \to e^{t^2} - 1$.
+        \item \textbf{Шаг 3.3:} $T^*(x_0) = \frac{\pi}{2} - \arctan(x_0)$.
+    \end{itemize}
+\end{frame}
+
+
+\end{document}
