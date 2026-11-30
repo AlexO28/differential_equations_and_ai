@@ -1,0 +1,712 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+% Цвета в стиле ИТМО
+% Цветовая палитра (как в Лекции 1)
+\definecolor{itmoBlue}{RGB}{25, 70, 186}
+\definecolor{itmoDark}{RGB}{20, 30, 55}
+\definecolor{accentRed}{RGB}{230, 57, 70}
+\definecolor{accentTeal}{RGB}{42, 157, 143}
+\definecolor{lightBg}{RGB}{244, 246, 250}
+\definecolor{codeBg}{RGB}{246, 248, 252}
+\definecolor{codeGreen}{RGB}{34, 134, 58}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamercolor{structure}{fg=itmoBlue}
+\setbeamercolor{frametitle}{bg=itmoDark, fg=white}
+\setbeamercolor{title}{bg=itmoDark, fg=white}
+\setbeamercolor{palette primary}{bg=itmoDark, fg=white}
+\setbeamercolor{palette secondary}{bg=itmoDark, fg=white}
+\setbeamercolor{palette tertiary}{bg=itmoDark, fg=white}
+\setbeamercolor{block title}{bg=itmoBlue, fg=white}
+\setbeamercolor{block body}{bg=lightBg, fg=black}
+\setbeamercolor{block title alerted}{bg=accentRed, fg=white}
+\setbeamercolor{block body alerted}{bg=lightBg, fg=black}
+\setbeamercolor{block title example}{bg=accentTeal, fg=white}
+\setbeamercolor{block body example}{bg=lightBg, fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+% Настройка отображения кода Python с поддержкой кириллицы
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codeBg},
+    keywordstyle=\color{itmoBlue}\bfseries,
+    commentstyle=\color{codeGreen}\itshape,
+    stringstyle=\color{itmoPink},
+    frame=single,
+    rulecolor=\color{black!15},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    extendedchars=true,
+    escapeinside={(*@}{@*)},
+    literate=
+        {а}{{\selectfont\char224}}1 {б}{{\selectfont\char225}}1 {в}{{\selectfont\char226}}1
+        {г}{{\selectfont\char227}}1 {д}{{\selectfont\char228}}1 {е}{{\selectfont\char229}}1
+        {ё}{{\selectfont\char184}}1 {ж}{{\selectfont\char230}}1 {з}{{\selectfont\char231}}1
+        {и}{{\selectfont\char232}}1 {й}{{\selectfont\char233}}1 {к}{{\selectfont\char234}}1
+        {л}{{\selectfont\char235}}1 {м}{{\selectfont\char236}}1 {н}{{\selectfont\char237}}1
+        {о}{{\selectfont\char238}}1 {п}{{\selectfont\char239}}1 {р}{{\selectfont\char240}}1
+        {с}{{\selectfont\char241}}1 {т}{{\selectfont\char242}}1 {у}{{\selectfont\char243}}1
+        {ф}{{\selectfont\char244}}1 {х}{{\selectfont\char245}}1 {ц}{{\selectfont\char246}}1
+        {ч}{{\selectfont\char247}}1 {ш}{{\selectfont\char248}}1 {щ}{{\selectfont\char249}}1
+        {ъ}{{\selectfont\char250}}1 {ы}{{\selectfont\char251}}1 {ь}{{\selectfont\char252}}1
+        {э}{{\selectfont\char253}}1 {ю}{{\selectfont\char254}}1 {я}{{\selectfont\char255}}1
+        {А}{{\selectfont\char192}}1 {Б}{{\selectfont\char193}}1 {В}{{\selectfont\char194}}1
+        {Г}{{\selectfont\char195}}1 {Д}{{\selectfont\char196}}1 {Е}{{\selectfont\char197}}1
+        {Ё}{{\selectfont\char168}}1 {Ж}{{\selectfont\char198}}1 {З}{{\selectfont\char199}}1
+        {И}{{\selectfont\char200}}1 {Й}{{\selectfont\char201}}1 {К}{{\selectfont\char202}}1
+        {Л}{{\selectfont\char203}}1 {М}{{\selectfont\char204}}1 {Н}{{\selectfont\char205}}1
+        {О}{{\selectfont\char206}}1 {П}{{\selectfont\char207}}1 {Р}{{\selectfont\char208}}1
+        {С}{{\selectfont\char209}}1 {Т}{{\selectfont\char210}}1 {У}{{\selectfont\char211}}1
+        {Ф}{{\selectfont\char212}}1 {Х}{{\selectfont\char213}}1 {Ц}{{\selectfont\char214}}1
+        {Ч}{{\selectfont\char215}}1 {Ш}{{\selectfont\char216}}1 {Щ}{{\selectfont\char217}}1
+        {Ъ}{{\selectfont\char218}}1 {Ы}{{\selectfont\char219}}1 {Ь}{{\selectfont\char220}}1
+        {Э}{{\selectfont\char221}}1 {Ю}{{\selectfont\char222}}1 {Я}{{\selectfont\char223}}1
+}
+
+\title[Лекция 2. Линейные системы и $e^{At}$]{Линейные системы ОДУ и матричная экспонента}
+\subtitle{Спектральная геометрия потоков, устойчивость и архитектура State Space Models}
+\author{Университет ИТМО}
+\date{февраль 2027}
+
+\begin{document}
+
+% --- СЛАЙД 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.6cm}
+    \begin{center}
+        \includegraphics[height=0.28\textheight]{figures2/fig1_title.png}
+    \end{center}
+\end{frame}
+
+% --- СЛАЙД 2 (ОБНОВЛЁННЫЙ: Чёткое разделение LTI и LTV) ---
+\begin{frame}{Мостик из Лекции 1: Два мира линейных систем}
+    В Лекции 1 мы видели скалярное уравнение $\dot{x} = kx \implies x(t) = e^{kt}x_0$ и модель $\dot{h} = Ah + Bu$. В пространстве $\mathbb{R}^d$ важно различать два принципиально разных класса систем:
+
+    \vspace{0.2cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Стационарные (LTI): $\dot{x} = A x$}
+                Матрица $A$ \textbf{постоянна}.
+                \begin{itemize}
+                    \item Решаются \textbf{точно} в замкнутом виде через матричную экспоненту $e^{At}$.
+                    \item Локально описывают любую гладкую нелинейную систему (матрица Якоби).
+                    \item База классических SSM (\textbf{S4}).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{2. Нестационарные (LTV): $\dot{x} = A(t)x$}
+                Матрица $A(t)$ \textbf{зависит от времени}.
+                \begin{itemize}
+                    \item В общем виде \textbf{не интегрируются в квадратурах} даже в 2D!
+                    \item Требуют теории Флоке или разложения Магнуса.
+                    \item База современных моделей (\textbf{Mamba}, Liquid NN).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \small
+    \textbf{План на сегодня:} сначала полностью разберём стационарный случай $\dot{x} = Ax$ (главный фокус лекции), а затем посмотрим, что ломается при переходе к $A(t)$ и как это используют в ML.
+\end{frame}
+
+% --- СЛАЙД 3 ---
+\begin{frame}{Постановка задачи и линейность фазового потока}
+    \small
+    Рассмотрим автономную однородную линейную систему:
+    \[
+        \dot{x}(t) = A x(t), \qquad x(0) = x_0, \qquad x \in \mathbb{R}^d, \quad A \in \mathbb{R}^{d \times d}.
+    \]
+
+    \begin{itemize}
+        \item \textbf{Глобальное существование и единственность:} правая часть $f(x) = Ax$ удовлетворяет глобальному условию Липшица ($\|Ax - Ay\| \le \|A\|\|x - y\|$). Траектории не уходят на бесконечность за конечное время; решение определено при всех $t \in \mathbb{R}$.
+        \item \textbf{Принцип суперпозиции:} множество всех решений образует $d$-мерное линейное подпространство в $C^\infty(\mathbb{R}, \mathbb{R}^d)$.
+        \item \textbf{Линейность потока $\Phi_t$:} при каждом фиксированном $t \in \mathbb{R}$ эволюционный оператор $\Phi_t : \mathbb{R}^d \to \mathbb{R}^d$ линеен:
+        \[
+            \Phi_t(\alpha x_0 + \beta y_0) = \alpha \Phi_t(x_0) + \beta \Phi_t(y_0).
+        \]
+    \end{itemize}
+\end{frame}
+
+% --- СЛАЙД 4 ---
+\begin{frame}{Матричная экспонента $e^{At}$: определение и сходимость}
+    \small
+    По аналогии со скалярным рядом $e^{kt} = \sum_{m=0}^\infty \frac{(kt)^m}{m!}$ определим \textbf{матричную экспоненту}:
+    \[
+        e^{At} := \sum_{m=0}^{\infty} \frac{A^m t^m}{m!} = I + At + \frac{A^2 t^2}{2!} + \frac{A^3 t^3}{3!} + \dots
+    \]
+
+    \begin{block}{Обоснование корректности (сходимость ряда)}
+        Для любой субмультипликативной матричной нормы ($\|AB\| \le \|A\|\|B\|$) выполняется:
+        \[
+            \left\| \frac{A^m t^m}{m!} \right\| \le \frac{\|A\|^m |t|^m}{m!}.
+        \]
+        По признаку Вейерштрасса матричный ряд сходится \textbf{абсолютно и равномерно} на любом конечном отрезке $[-T, T]$, так как мажорируется рядом для $e^{\|A\||t|}$.
+    \end{block}
+\end{frame}
+
+% --- СЛАЙД 5 ---
+\begin{frame}{Главная теорема: $x(t) = e^{At} x_0$}
+    \small
+    \begin{block}{Теорема}
+        Единственным решением задачи Коши $\dot{x} = Ax$, $x(0) = x_0$ является вектор-функция $x(t) = e^{At}x_0$.
+    \end{block}
+
+    \textbf{Доказательство (почленное дифференцирование равномерно сходящегося ряда):}
+    \[
+        \frac{d}{dt} \left(e^{At}\right) = \sum_{m=1}^{\infty} \frac{m A^m t^{m-1}}{m!} = A \sum_{m=1}^{\infty} \frac{A^{m-1} t^{m-1}}{(m-1)!} = A e^{At} = e^{At} A.
+    \]
+    Подставляя $x(t) = e^{At}x_0$:
+    \[
+        \dot{x}(t) = \frac{d}{dt}(e^{At}) x_0 = A (e^{At} x_0) = A x(t), \qquad x(0) = e^{0} x_0 = I x_0 = x_0.
+    \]
+
+    \textbf{Групповое свойство потока:} $\Phi_t = e^{At}$, причём $\Phi_{t+s} = e^{A(t+s)} = e^{At} e^{As}$.
+\end{frame}
+
+% --- СЛАЙД 6 ---
+\begin{frame}{Алгебраические свойства и главная ловушка}
+    \small
+    \begin{alertblock}{Ловушка некоммутативности}
+        В общем случае $e^{A+B} \neq e^A e^B$! Равенство $e^{A+B} = e^A e^B$ выполняется \textbf{только если матрицы коммутируют} ($AB = BA$).
+    \end{alertblock}
+
+    \vspace{0.15cm}
+    \textbf{Свойства, которые выполняются всегда:}
+    \begin{enumerate}
+        \item \textbf{Обратимость:} так как $At$ и $-At$ коммутируют, $e^{At} e^{-At} = e^{0} = I \implies (e^{At})^{-1} = e^{-At}$. Матрица $e^{At}$ всегда невырождена!
+        \item \textbf{Подобие:} если $A = P J P^{-1}$, то $A^m = P J^m P^{-1}$, откуда:
+        \[
+            e^{At} = P e^{Jt} P^{-1}.
+        \]
+        \item \textbf{Транспонирование:} $(e^{At})^T = e^{A^T t}$.
+    \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: ПОЧЕМУ exp(A+B) != exp(A)exp(B)
+% ==============================================================================
+\begin{frame}{Почему $e^{A+B} \neq e^A e^B$ при некоммутирующих матрицах?}
+\small
+Раскроем обе части в ряд Тейлора с точностью до членов второго порядка ($O(t^3)$):
+\vspace{-0.15cm}
+\begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+        \begin{block}{Левая часть: $e^{(A+B)t}$}
+            \vspace{-0.2cm}
+						\footnotesize
+            \begin{align*}
+                e^{(A+B)t} &= I + (A+B)t + \frac{(A+B)^2}{2}t^2 + \dots \\
+                &= I + (A+B)t + \frac{A^2 + \mathbf{AB + BA} + B^2}{2}t^2 + \dots
+            \end{align*}
+        \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \begin{block}{Правая часть: $e^{At}e^{Bt}$}
+            \vspace{-0.2cm}
+						\footnotesize
+            \begin{align*}
+                e^{At}e^{Bt} &= \left(I + At + \frac{A^2}{2}t^2\right)\left(I + Bt + \frac{B^2}{2}t^2\right) + \dots \\
+                &= I + (A+B)t + \frac{A^2 + \mathbf{2AB} + B^2}{2}t^2 + \dots
+            \end{align*}
+        \end{block}
+    \end{column}
+\end{columns}
+
+\vspace{0.15cm}
+\begin{alertblock}{Разность определяется коммутатором $[A, B] = AB - BA$}
+    \textbf{Наглядный контрпример ($2 \times 2$):} пусть $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ и $B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ ($A^2 = B^2 = 0$).
+    \[
+        e^A e^B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}, \quad \text{но} \quad e^{A+B} = \exp\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} \cosh 1 & \sinh 1 \\ \sinh 1 & \cosh 1 \end{pmatrix} \neq e^A e^B.
+    \]
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Формула БКХ и расщепление Троттера}
+\begin{alertblock}{Разность определяется коммутатором $[A, B] = AB - BA$}
+    \[
+        e^{At}e^{Bt} - e^{(A+B)t} = \frac{AB - BA}{2}t^2 + O(t^3) = \frac{[A, B]}{2}t^2 + O(t^3)
+    \]
+\end{alertblock}
+\vspace{0.1cm}
+\begin{exampleblock}{Инженерное следствие (формула БКХ и расщепление Троттера)}
+    Общий закон задаёт \textbf{формула Бейкера — Кэмпбелла — Хаусдорфа}: $e^A e^B = \exp\left(A + B + \frac{1}{2}[A,B] + \frac{1}{12}[A,[A,B]] + \dots\right)$.\\
+    При малом шаге $\Delta t \to 0$ ошибка $O(\Delta t^2)$ мала: $e^{(A+B)\Delta t} \approx e^{A\Delta t}e^{B\Delta t}$ — на этом основаны методы расщепления (Operator Splitting) в численном интегрировании.
+\end{exampleblock}
+\end{frame}
+
+% --- СЛАЙД 7 ---
+\begin{frame}[fragile]{Как вычислять $e^{At}$ на практике?}
+    \small
+    \begin{enumerate}
+        \item \textbf{Диагонализируемый случай:} если $A = V \Lambda V^{-1}$, где $\Lambda = \text{diag}(\lambda_1, \dots, \lambda_d)$, то
+        \[
+            e^{At} = V \operatorname{diag}\left(e^{\lambda_1 t}, \dots, e^{\lambda_d t}\right) V^{-1}.
+        \]
+        \item \textbf{Нильпотентный случай:} если $N^k = 0$, ряд Тейлора обрывается на $(k-1)$-м члене.
+        \item \textbf{Численный метод (Паде + Scaling \& Squaring):} суммировать ряд Тейлора в лоб нельзя из-за катастрофической потери точности при больших $\lambda < 0$ (знакопеременный ряд). В Python используем \texttt{scipy.linalg.expm}.
+    \end{enumerate}
+
+    \vspace{0.1cm}
+\begin{lstlisting}
+import numpy as np
+from scipy.linalg import expm
+
+A = np.array([[0.0, 1.0], [-2.0, -3.0]])
+t = 0.5
+Phi = expm(A * t)       # ПРАВИЛЬНО: матричная экспонента
+Phi_bad = np.exp(A * t) # ОШИБКА: поэлементная экспонента!
+\end{lstlisting}
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: НАПОМИНАНИЕ ПРО СОБСТВЕННЫЕ ЗНАЧЕНИЯ И СОБСТВЕННЫЕ ВЕКТОРЫ
+% ==============================================================================
+\begin{frame}{Собственные числа и собственные векторы}
+\small
+В общем случае матрица $A$ одновременно растягивает и поворачивает векторы. Но в пространстве существуют выделенные направления, которые оператор оставляет инвариантными.
+
+\vspace{0.15cm}
+\begin{block}{Определение и алгебраический смысл}
+    Ненулевой вектор $v \in \mathbb{C}^d$ называется \textbf{собственным вектором} матрицы $A$, а число $\lambda \in \mathbb{C}$ — её \textbf{собственным значением} (спектром), если:
+    \[
+        A v = \lambda v \quad \Longleftrightarrow \quad (A - \lambda I) v = 0.
+    \]
+    Ненулевое решение $v \neq 0$ существует тогда и только тогда, когда выполнено \textbf{характеристическое уравнение}:
+    \[
+        \det(A - \lambda I) = 0 \quad (\text{многочлен степени } d \text{ от } \lambda).
+    \]
+\end{block}
+\end{frame}
+
+\begin{frame}{Свойства собственных чисел}
+\small
+В общем случае матрица $A$ одновременно растягивает и поворачивает векторы. Но в пространстве существуют выделенные направления, которые оператор оставляет инвариантными.
+
+\vspace{0.1cm}
+\begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+        \begin{exampleblock}{Геометрия для динамических систем}
+            Если начальное условие $x_0 = v$ лежит на собственном направлении, то вся траектория остаётся на этой прямой:
+            \[
+                A^m v = \lambda^m v \implies e^{At} v = e^{\lambda t} v.
+            \]
+            Многомерная система вдоль $v$ превращается в одномерную задачу роста или затухания!
+        \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \begin{alertblock}{Важные свойства спектра}
+            \begin{itemize}
+                \item \textbf{След и определитель:} $\sum_{i=1}^d \lambda_i = \mathrm{tr}(A)$, $\prod_{i=1}^d \lambda_i = \det(A)$.
+                \item \textbf{Вещественная матрица $A \in \mathbb{R}^{d \times d}$:} комплексные корни всегда ходят сопряжёнными парами $\alpha \pm i\omega$.
+                \item \textbf{Симметричная матрица ($A = A^T$):} все $\lambda_i \in \mathbb{R}$, а собственные векторы ортогональны.
+            \end{itemize}
+        \end{alertblock}
+    \end{column}
+\end{columns}
+\end{frame}
+
+
+% --- СЛАЙД 8 ---
+\begin{frame}{Спектр матрицы $A$: анатомия одного собственного значения}
+    \small
+    Пусть $\lambda = \alpha + i\omega \in \mathbb{C}$ — собственное значение матрицы $A$. По формуле Эйлера:
+    \[
+        e^{\lambda t} = e^{(\alpha + i\omega)t} = \underbrace{e^{\alpha t}}_{\text{амплитуда}} \cdot \underbrace{(\cos \omega t + i \sin \omega t)}_{\text{вращение}}.
+    \]
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Вещественная часть $\alpha = \operatorname{Re}(\lambda)$}
+                Определяет \textbf{устойчивость} и масштаб:
+                \begin{itemize}
+                    \item $\alpha < 0 \implies e^{\alpha t} \to 0$ (затухание);
+                    \item $\alpha > 0 \implies e^{\alpha t} \to \infty$ (взрыв);
+                    \item $\alpha = 0 \implies |e^{\lambda t}| = 1$ (нейтральность).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Мнимая часть $\omega = \operatorname{Im}(\lambda)$}
+                Определяет \textbf{колебания}:
+                \begin{itemize}
+                    \item $\omega = 0 \implies$ монотонная эволюция вдоль собственного вектора;
+                    \item $\omega \neq 0 \implies$ вращение с угловой частотой $|\omega|$ и периодом $T = \frac{2\pi}{|\omega|}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 9 ---
+\begin{frame}{Комплексные собственные значения в вещественной системе}
+    \small
+    Если матрица $A \in \mathbb{R}^{d \times d}$ вещественная, комплексные корни входят сопряжёнными парами:
+    \[
+        \lambda_{1,2} = \alpha \pm i\omega, \qquad v_{1,2} = u \pm i w \quad (u, w \in \mathbb{R}^d).
+    \]
+    Чтобы получить два вещественных линейно независимых решения, берём $\operatorname{Re}$ и $\operatorname{Im}$ от $e^{\lambda_1 t} v_1$:
+    \[
+        x^{(1)}(t) = e^{\alpha t}\big(u \cos\omega t - w \sin\omega t\big), \qquad
+        x^{(2)}(t) = e^{\alpha t}\big(u \sin\omega t + w \cos\omega t\big).
+    \]
+    \textbf{Геометрия:} на инвариантной плоскости $\operatorname{span}(u, w)$ траектория представляет собой:
+    \begin{itemize}
+        \item \textbf{эллипс} при $\alpha = 0$ (центр);
+        \item \textbf{логарифмическую спираль} при $\alpha \neq 0$ (устойчивый или неустойчивый фокус).
+    \end{itemize}
+\end{frame}
+
+% --- СЛАЙД 10 ---
+\begin{frame}{Классификация фазовых портретов в 2D}
+    \begin{center}
+        \includegraphics[height=0.72\textheight]{figures2/fig1_phase_portraits.png}
+    \end{center}
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: ЧТО ТАКОЕ ЖОРДАНОВА НОРМАЛЬНАЯ ФОРМА (ЖНФ)?
+% ==============================================================================
+\begin{frame}{Жорданова нормальная форма}
+\small
+Не всякую матрицу $A \in \mathbb{C}^{d \times d}$ можно диагонализировать: при кратных корнях характеристического многочлена собственных векторов может не хватить на весь базис $\mathbb{R}^d$.
+
+\vspace{0.15cm}
+\begin{block}{Теорема о Жордановой нормальной форме (ЖНФ)}
+    Для любой матрицы $A$ существует обратимая матрица перехода $P$ такая, что:
+    \[
+        A = P J P^{-1}, \qquad J = \mathrm{diag}\big(J_{k_1}(\lambda_1),\, J_{k_2}(\lambda_2),\, \dots,\, J_{k_s}(\lambda_s)\big),
+    \]
+    где каждый блок $J_k(\lambda)$ размером $k \times k$ называется \textbf{жордановой клеткой}:
+    \[
+        J_k(\lambda) = \begin{pmatrix}
+            \lambda & 1 & 0 & \dots & 0 \\
+            0 & \lambda & 1 & \dots & 0 \\
+            \vdots & \vdots & \ddots & \ddots & \vdots \\
+            0 & 0 & 0 & \dots & 1 \\
+            0 & 0 & 0 & \dots & \lambda
+        \end{pmatrix} = \lambda I_k + N_k, \qquad N_k = \begin{pmatrix}
+            0 & 1 & 0 & \dots & 0 \\
+            0 & 0 & 1 & \dots & 0 \\
+            \vdots & \vdots & \ddots & \ddots & \vdots \\
+            0 & 0 & 0 & \dots & 0
+        \end{pmatrix}.
+    \]
+\end{block}
+\end{frame}
+
+\begin{frame}{Свойства жордановой формы}
+\small
+Не всякую матрицу $A \in \mathbb{C}^{d \times d}$ можно диагонализировать: при кратных корнях характеристического многочлена собственных векторов может не хватить на весь базис $\mathbb{R}^d$.
+
+\vspace{0.15cm}
+
+\begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+        \begin{exampleblock}{Геометрия присоединенных векторов}
+            Столбцы $p_1, \dots, p_k$ матрицы $P$ образуют \textbf{жорданову цепочку}:
+            \begin{itemize}
+                \item $(A - \lambda I)p_1 = 0$ — собственный вектор;
+                \item $(A - \lambda I)p_2 = p_1$ — присоединённый вектор 1-го порядка;
+                \item $(A - \lambda I)p_m = p_{m-1}$ — оператор «сдвигает» векторы вдоль цепочки.
+            \end{itemize}
+        \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \begin{alertblock}{Ключевые свойства для ОДУ}
+            \begin{itemize}
+                \item Матрица $N_k$ \textbf{нильпотентна}: $N_k^k = 0$ (наддиагональ единичек сдвигается вправо при возведении в степень).
+                \item Слагаемые $\lambda I_k$ и $N_k$ \textbf{коммутируют}, поэтому $e^{J_k(\lambda)t} = e^{\lambda t} e^{N_k t}$.
+                \item \textbf{Численный нюанс:} ЖНФ неустойчива к малым возмущениям (на практике вместо неё используют разложение Шура).
+            \end{itemize}
+        \end{alertblock}
+    \end{column}
+\end{columns}
+\end{frame}
+
+
+% --- СЛАЙД 11 ---
+\begin{frame}{Дефектные матрицы и клетки Жордана}
+    \small
+    Что если кратному собственному значению $\lambda$ не хватает собственных векторов? Приводим матрицу к жордановой форме $A = P J P^{-1}$. Для клетки $J_k(\lambda) = \lambda I + N$:
+    \[
+        e^{J_k(\lambda) t} = e^{\lambda I t + N t} = e^{\lambda t} e^{N t} = e^{\lambda t}
+        \begin{pmatrix}
+            1 & t & \frac{t^2}{2!} & \dots & \frac{t^{k-1}}{(k-1)!} \\
+            0 & 1 & t & \dots & \frac{t^{k-2}}{(k-2)!} \\
+            \vdots & \vdots & \ddots & \ddots & \vdots \\
+            0 & 0 & \dots & 1 & t \\
+            0 & 0 & \dots & 0 & 1
+        \end{pmatrix}.
+    \]
+    \begin{alertblock}{Следствие для устойчивости (секулярные члены $t^m e^{\lambda t}$)}
+        \begin{itemize}
+            \item Если $\operatorname{Re}(\lambda) < 0$, экспонента подавляет любой полином: $t^m e^{\alpha t} \to 0$.
+            \item Если $\operatorname{Re}(\lambda) = 0$ и есть жорданова клетка размера $k \ge 2$ (напр., $\ddot{x} = 0$, $\lambda_{1,2} = 0$), решение растёт полиномиально ($x(t) = x_0 + v_0 t \to \infty$) — \textbf{резонанс / неустойчивость}!
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% --- СЛАЙД 12 ---
+\begin{frame}{Критерий устойчивости по Ляпунову для $\dot{x} = Ax$}
+    \small
+    \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{p{3.6cm} p{4.2cm} p{5.2cm}}
+            \toprule
+            \textbf{Режим устойчивости} & \textbf{Условие на спектр $\sigma(A)$} & \textbf{Поведение траекторий при $t \to +\infty$} \\
+            \midrule
+            \textbf{Асимптотически устойчива} & $\operatorname{Re}(\lambda_i) < 0$ для всех $i$ & Все траектории экспоненциально сходятся к $0$ ($\|e^{At}\| \le C e^{-\gamma t}$). \\
+            \midrule
+            \textbf{Устойчива по Ляпунову (нейтрально)} & $\operatorname{Re}(\lambda_i) \le 0$ для всех $i$, и все корни с $\operatorname{Re}(\lambda_i) = 0$ имеют жордановы клетки размера $1$ & Траектории остаются ограниченными ($\|e^{At}\| \le C$), но не затухают к нулю (колебания). \\
+            \midrule
+            \textbf{Неустойчива} & $\exists \lambda_i : \operatorname{Re}(\lambda_i) > 0$, либо $\operatorname{Re}(\lambda_i) = 0$ с жордановой клеткой $k \ge 2$ & Существуют траектории, уходящие на бесконечность ($\|x(t)\| \to \infty$). \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% --- СЛАЙД 13 ---
+% ==============================================================================
+% СЛАЙД 19: ОТ НЕПРЕРЫВНЫХ ОДУ К ДИСКРЕТНЫМ СИСТЕМАМ И РЕКУРРЕНТНЫМ СЛОЯМ
+% ==============================================================================
+\begin{frame}{От непрерывных потоков к реккурентным слоям}
+\small
+Фиксация шага времени $\Delta t > 0$ превращает непрерывный поток $\Phi_t = e^{At}$ в \textbf{дискретную динамическую систему (каскад)}, порождённую \textbf{линейным диффеоморфизмом} $\bar{A} = \Phi_{\Delta t} = e^{A\Delta t} \in GL(d, \mathbb{R})$ (обратимым гладким отображением с обратным $\bar{A}^{-1} = e^{-A\Delta t}$).
+
+\vspace{0.1cm}
+\begin{block}{Дискретизация ZOH: управляемый каскад (линейный рекуррентный слой)}
+    Рассмотрим систему с внешним входом $\dot{h}(t) = Ah(t) + Bx(t)$, где $x(t) \equiv x_k$ на сетке $t \in [k\Delta t, (k+1)\Delta t)$ (\textbf{Zero-Order Hold}). Интегрируя на шаге $\Delta t$, получаем итерации:
+    \[
+        h_{k+1} = \bar{A} h_k + \bar{B} x_k, \qquad \text{где} \quad \bar{A} = e^{A\Delta t}, \quad \bar{B} = \left(\int_0^{\Delta t} e^{A\tau}\,d\tau\right) B = A^{-1}\left(e^{A\Delta t} - I\right)B.
+    \]
+    \begin{itemize}
+        \item При $B = 0$ это чистый линейный диффеоморфизм: $h_k = \bar{A}^k h_0 = \Phi_{\Delta t}^k(h_0)$.
+        \item В Deep Learning эта же рекуррентность называется \textbf{линейным рекуррентным слоем} (основа SSM / S4).
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Связь спектров}
+\small
+Фиксация шага времени $\Delta t > 0$ превращает непрерывный поток $\Phi_t = e^{At}$ в \textbf{дискретную динамическую систему (каскад)}, порождённую \textbf{линейным диффеоморфизмом} $\bar{A} = \Phi_{\Delta t} = e^{A\Delta t} \in GL(d, \mathbb{R})$ (обратимым гладким отображением с обратным $\bar{A}^{-1} = e^{-A\Delta t}$).
+\vspace{0.1cm}
+\begin{exampleblock}{Геометрия спектра: от векторного поля к диффеоморфизму}
+    Отображение $\lambda_i \mapsto \mu_i = e^{\lambda_i \Delta t}$ связывает спектр генератора $A$ и спектр диффеоморфизма $\bar{A}$:
+    \[
+        \text{Левая полуплоскость } \mathrm{Re}(\lambda_i) < 0 \iff \text{Внутренность единичного круга } |\mu_i| < 1,
+    \]
+    \[
+        \text{Мнимая ось } \mathrm{Re}(\lambda_i) = 0 \iff \text{Единичная окружность } |\mu_i| = 1 \text{ (сохранение объёма при } \det \bar{A} = 1\text{)}.
+    \]
+\end{exampleblock}
+\end{frame}
+
+% --- СЛАЙД 14 ---
+\begin{frame}{Проблема затухающих градиентов и архитектура S4}
+    \small
+    В рекуррентном слое $h_{k+1} = \bar{A} h_k + \bar{B} x_k$ влияние входа $x_0$ на состояние $h_L$ определяется степенью $\bar{A}^L = e^{A (L \Delta t)}$.
+    \begin{itemize}
+        \item \textbf{Спектральный диагноз RNN:}
+        \begin{itemize}
+            \item $|\mu_i| < 1 \implies \mu_i^L \to 0$ (экспоненциальное забывание / затухание градиентов);
+            \item $|\mu_i| > 1 \implies |\mu_i|^L \to \infty$ (взрыв градиентов);
+            \item $|\mu_i| \approx 1 \iff \operatorname{Re}(\lambda_i) \approx 0$ (чисто мнимые $\lambda_i = i\omega$): \textbf{долгая память}!
+        \end{itemize}
+        \item \textbf{Почему линейные SSM (S4) победили классические RNN?}
+        \begin{itemize}
+            \item \emph{Обучение (параллельно за $O(L \log L)$):} благодаря линейности и постоянству $\bar{A}$ выход всей последовательности вычисляется как глобальная свёртка $y = K * x$ через быстрое преобразование Фурье (FFT).
+            \item \emph{Инференс (рекуррентно за $O(1)$ на шаг):} генерация идёт пошагово через $h_{k+1} = \bar{A}h_k + \bar{B}x_k$.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: КАК ЛИНЕЙНАЯ РЕКУРРЕНТНОСТЬ ПРЕВРАЩАЕТСЯ В СВЁРТКУ (S4)
+% ==============================================================================
+\begin{frame}{Как линейная рекуррентность превращается в свёртку}
+\small
+Рассмотрим стационарный линейный слой ($h_{-1} = 0$) с выходом $y_k = \bar{C}h_k$:
+\[
+    h_k = \bar{A}h_{k-1} + \bar{B}x_k \quad \Longrightarrow \quad
+    \begin{aligned}
+        y_0 &= \bar{C}\bar{B}x_0 \\
+        y_1 &= \bar{C}\bar{A}\bar{B}x_0 + \bar{C}\bar{B}x_1 \\
+        y_k &= \sum_{j=0}^{k} \bar{C}\bar{A}^{k-j}\bar{B}\,x_j
+    \end{aligned}
+\]
+
+\begin{block}{Ускорение обучения чере FFT}
+    Вся последовательность выходов $y = (y_0, \dots, y_{L-1})$ записывается как \textbf{одномерная свёртка} $y = K * x$ с импульсной характеристикой (ядром):
+$$        K = \Big(\bar{C}\bar{B},\;\; \bar{C}\bar{A}\bar{B},\;\; \bar{C}\bar{A}^2\bar{B},\;\; \dots,\;\; \bar{C}\bar{A}^{L-1}\bar{B}\Big).$$
+    По теореме о свёртке вычисление $y = K * x$ сводится к поэлементному умножению спектров. На обучении считаем параллельно через FFT.
+\end{block}
+\end{frame}
+
+% --- СЛАЙД 15 (НОВЫЙ 1: Нестационарные системы \dot{x} = A(t)x) ---
+\begin{frame}{Нестационарные системы $\dot{x} = A(t)x$: почему $e^{\int A(\tau)d\tau}$ не работает?}
+    \small
+    Пусть теперь матрица зависит от времени: $\dot{x}(t) = A(t)x(t)$, где $A(t)$ непрерывна.
+    \begin{itemize}
+        \item \textbf{Что сохраняется:} глобальное существование решений, линейность пространства решений и принцип суперпозиции. Эволюция задаётся \textbf{пропагатором} $x(t) = U(t, t_0) x_0$.
+        \item \textbf{Главная ловушка:} формула $x(t) = \exp\!\left(\int_{t_0}^t A(\tau)\,d\tau\right) x_0$ \textbf{НЕВЕРНА}!
+    \end{itemize}
+
+    \begin{alertblock}{Причина: некоммутативность в разные моменты времени}
+        Если $B(t) = \int_{t_0}^t A(\tau)\,d\tau$, то при дифференцировании ряда Тейлора:
+        \[
+            \frac{d}{dt}\left(e^{B(t)}\right) = \dot{B} + \frac{\dot{B}B + B\dot{B}}{2!} + \dots \neq \dot{B}(t) e^{B(t)}, \quad \text{если } [A(t_1), A(t_2)] \neq 0!
+        \]
+    \end{alertblock}
+    \textbf{Что всё же считается явно:} эволюция фазового объёма (\textbf{формула Лиувилля — Остроградского}):
+    \[
+        \det U(t, t_0) = \exp\left(\int_{t_0}^t \operatorname{tr} A(\tau)\,d\tau\right).
+    \]
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: РЯД МАГНУСА ДЛЯ ОБЩЕГО СЛУЧАЯ \dot{x} = A(t)x
+% ==============================================================================
+\begin{frame}{Общий случай $\dot{x} = A(t)x$: разложение Магнуса}
+\begin{block}{Ряд Магнуса (поправки на некоммутативность)}
+    Показатель экспоненты $\Omega(t) = \sum_{k=1}^\infty \Omega_k(t)$ строится из вложенных интегралов от коммутаторов $[X, Y] = XY - YX$:
+    \[
+        \Omega(t) = \underbrace{\int_0^t A(\tau_1)\,d\tau_1}_{\Omega_1(t)} + \underbrace{\frac{1}{2}\int_0^t d\tau_1 \int_0^{\tau_1} [A(\tau_1), A(\tau_2)]\,d\tau_2}_{\Omega_2(t)} + \dots
+    \]
+\end{block}
+
+\begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+        \begin{exampleblock}{Откуда это берётся?}
+            Если разбить интервал $[0, t]$ на мелкие шаги $\Delta t$, то $U(t, 0) \approx e^{A(t_N)\Delta t} \cdots e^{A(t_1)\Delta t}$. Объединяя произведение экспонент по \textbf{формуле БКХ}, мы получаем в показателе сумму интегралов и коммутаторов!
+        \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \begin{alertblock}{Зачем это нужно на практике?}
+            Обычные методы (Рунге — Кутты) нарушают геометрию: матрица может перестать быть ортогональной или унитарной.
+        \end{alertblock}
+    \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% СЛАЙД: ТЕОРИЯ ФЛОКЕ ДЛЯ ПЕРИОДИЧЕСКИХ СИСТЕМ
+% ==============================================================================
+\begin{frame}{Периодический случай $A(t + T) = A(t)$: теория Флоке}
+\begin{block}{Теорема Флоке (1883)}
+    Нормированная фундаментальная матрица $\Phi(t)$ ($\Phi(0) = I$) периодической системы представима в виде:
+    \[
+        \Phi(t) = P(t)\, e^{Rt},
+    \]
+    где $P(t)$ — гладкая невырожденная \textbf{$T$-периодическая} матрица ($P(t+T) = P(t)$, $P(0) = I$), а $R$ — \textbf{постоянная} (вообще говоря, комплексная) матрица.
+\end{block}
+
+\begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+        \begin{exampleblock}{Сведение к автономной системе}
+            Сделаем периодическую замену координат $x(t) = P(t)z(t)$. Тогда в новых переменных $z(t)$ система становится \textbf{стационарной}:
+            \[
+                \dot{z}(t) = R z(t) \implies z(t) = e^{Rt} z_0.
+            \]
+        \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \begin{alertblock}{Матрица монодромии и устойчивость}
+            Положим $t = T$: так как $P(T) = P(0) = I$, получаем \textbf{матрицу монодромии} (оператор сдвига за период):
+            \[
+                M = \Phi(T) = e^{RT} \implies x(kT) = M^k x_0.
+            \]
+        \end{alertblock}
+    \end{column}
+\end{columns}
+\end{frame}
+
+
+% --- СЛАЙД 17 (НОВЫЙ 3: От S4 к Mamba и Liquid NN) ---
+\begin{frame}{Зачем $A(t)$ в Deep Learning? От S4 (LTI) к Mamba (LTV)}
+    \small
+    \begin{itemize}
+        \item \textbf{Ограничение S4 (LTI):} постоянная матрица $A$ не позволяет модели избирательно «забывать» ненужные токены или фокусироваться на контексте.
+        \item \textbf{Прорыв Mamba (Selective SSM, 2023):} параметры $\Delta_k, \bar{B}_k, C_k$ становятся функциями текущего входа $x_k$:
+        \[
+            h_{k+1} = \bar{A}(x_k) h_k + \bar{B}(x_k) x_k.
+        \]
+        Система становится \textbf{нестационарной (LTV)}!
+        \begin{itemize}
+            \item \emph{Цена:} глобальная свёртка через FFT больше не применима (матрицы $\bar{A}_k$ разные на каждом шаге).
+            \item \emph{Решение:} оператор перехода $U(t_2, t_0) = U(t_2, t_1)U(t_1, t_0)$ ассоциативен $\implies$ обучение за $O(L \log L)$ через \textbf{Parallel Associative Scan} на GPU.
+        \end{itemize}
+        \item \textbf{Liquid Time-Constant Networks (LTC):} $\dot{x} = -\big(\frac{1}{\tau} + f(x, I)\big)x + f(x, I)A$ — система с динамически меняющейся «постоянной времени».
+    \end{itemize}
+\end{frame}
+
+% --- СЛАЙД 18 (Углубление 1: Формула Дюамеля) ---
+\begin{frame}{Неоднородные системы и формула Дюамеля}
+    \small
+    Рассмотрим неоднородную систему $\dot{x}(t) = A x(t) + f(t)$, $x(t_0) = x_0$.
+    Ищем решение методом вариации постоянной: $x(t) = e^{At} c(t)$.
+    \[
+        \dot{x} = A e^{At} c(t) + e^{At} \dot{c}(t) = A x + f(t) \implies \dot{c}(t) = e^{-At} f(t).
+    \]
+    Интегрируя от $t_0$ до $t$ и используя $e^{At} e^{-As} = e^{A(t-s)}$, получаем \textbf{формулу Дюамеля}:
+    \[
+        x(t) = e^{A(t - t_0)} x_0 + \int_{t_0}^{t} e^{A(t - s)} f(s)\,ds.
+    \]
+    \begin{block}{Замечание}
+        Именно эта формула при $f(s) = B x_k = \text{const}$ на отрезке $[t_k, t_{k+1}]$ даёт дискретизацию ZOH для линейных рекуррентных нейросетей (Слайд 19).
+    \end{block}
+\end{frame}
+
+% --- СЛАЙД 19 (Углубление 2: Ненормальные матрицы и транзиентный рост) ---
+\begin{frame}{Ненормальные матрицы и транзиентный рост}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.46\textwidth}
+            \textbf{Парадокс:} даже если все $\operatorname{Re}(\lambda_i) < 0$ и при $t \to \infty$ система затухает, на конечном интервале норма $\|e^{At}x_0\|$ может \textbf{временно вырасти в разы}!
+            \vspace{0.15cm}
+            \begin{itemize}
+                \item Причина: матрица $A$ \textbf{ненормальна} ($A^T A \neq A A^T$), её собственные векторы почти коллинеарны.
+                \item Пример: $A = \begin{pmatrix} -0.15 & 12 \\ 0 & -0.25 \end{pmatrix}$, $\lambda_1 = -0.15$, $\lambda_2 = -0.25$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \begin{center}
+                \includegraphics[height=0.62\textheight]{figures2/fig2_transient_growth.png}
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 20 (Резюме) ---
+\begin{frame}{Резюме лекции и переход к практике}
+    \small
+    \begin{itemize}
+        \item \textbf{Стационарные системы $\dot{x} = Ax$ (LTI):} решаются точно через матричную экспоненту $x(t) = e^{At}x_0$. Спектр $\sigma(A)$ полностью определяет асимптотику ($\operatorname{Re}\lambda$ — масштаб, $\operatorname{Im}\lambda$ — вращение, клетки Жордана — полиномиальный рост $t^k e^{\lambda t}$).
+        \item \textbf{Нестационарные системы $\dot{x} = A(t)x$ (LTV):} простая экспонента от интеграла не работает из-за некоммутативности $[A(t_1), A(t_2)] \neq 0$; используются ряд Магнуса и теория Флоке.
+        \item \textbf{Связь с Deep Learning:} дискретизация ZOH превращает LTI-систему в линейный рекуррентный слой (\textbf{S4}, обучение через FFT), а переход к LTV-системе $\bar{A}(x_k)$ лежит в основе \textbf{Mamba} (обучение через Parallel Scan).
+    \end{itemize}
+
+    \vspace{0.15cm}
+    \begin{block}{На ближайшем семинаре}
+        Аналитическое решение 2D-систем с комплексными корнями, сравнение \texttt{scipy.linalg.expm} и \texttt{np.exp}, построение фазовых портретов и эксперимент с транзиентным ростом.
+    \end{block}
+\end{frame}
+
+\end{document}
