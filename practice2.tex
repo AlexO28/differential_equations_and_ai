@@ -1,0 +1,179 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% Настройка кириллицы для стандартного pdflatex
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[shorthands=off,russian]{babel}
+
+% Математика и графика
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+
+% Цветовая палитра (стиль ИТМО / современный научный минимализм)
+\definecolor{itmoBlue}{RGB}{25, 70, 186}
+\definecolor{itmoDark}{RGB}{20, 30, 55}
+\definecolor{accentRed}{RGB}{230, 57, 70}
+\definecolor{accentTeal}{RGB}{42, 157, 143}
+\definecolor{lightBg}{RGB}{244, 246, 250}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamercolor{structure}{fg=itmoBlue}
+\setbeamercolor{frametitle}{bg=itmoDark, fg=white}
+\setbeamercolor{title}{bg=itmoDark, fg=white}
+\setbeamercolor{block title}{bg=itmoBlue, fg=white}
+\setbeamercolor{block body}{bg=lightBg, fg=black}
+\setbeamercolor{block title alerted}{bg=accentRed, fg=white}
+\setbeamercolor{block body alerted}{bg=lightBg, fg=black}
+\setbeamercolor{block title example}{bg=accentTeal, fg=white}
+\setbeamercolor{block body example}{bg=lightBg, fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+% Настройка блока кода Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{itmoBlue}\bfseries,
+    stringstyle=\color{accentTeal},
+    commentstyle=\color{gray}\itshape,
+    backgroundcolor=\color{lightBg},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true
+}
+
+% Метаданные лекции
+\title[Практика 2. Линейные системы и S4]{Линейные системы, матричная экспонента и архитектуры S4 / Mamba}
+\author{Алексей Валерианович Осипов\inst{1}}
+\institute{
+	\inst{1}
+	USETECH
+}
+\date{февраль 2027}
+
+\begin{document}
+
+% Слайд 1: Титульный
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Слайд 2: Шаг 1
+\begin{frame}{Шаг 1. Комплексный спектр и геометрия фазового портрета}
+    Решите задачу Коши, определите тип положения равновесия и направление вращения траектории без полного построения фазового поля:
+    \begin{enumerate}
+        \item \textbf{Двумерная система с комплексными собственными значениями:}
+        \[
+            \dot{x} = \begin{pmatrix} -1 & 2 \\ -2 & -1 \end{pmatrix} x, \qquad x(0) = \begin{pmatrix} 3 \\ 0 \end{pmatrix}.
+        \]
+        \textit{Задание:} найдите $\lambda_{1,2}$, вещественное общее решение $x(t)$ и проверьте направление закручивания спирали по вектору скорости в точке $(1, 0)^T$.
+        \item \textbf{Классификация по следу и определителю ($\operatorname{tr} A$, $\det A$):} определите характер устойчивости и тип особой точки для матриц:
+        \[
+            A_1 = \begin{pmatrix} 0 & -3 \\ 3 & 0 \end{pmatrix}, \qquad A_2 = \begin{pmatrix} -3 & 1 \\ 0 & -1 \end{pmatrix}, \qquad A_3 = \begin{pmatrix} 1 & 4 \\ 2 & -1 \end{pmatrix}.
+        \]
+    \end{enumerate}
+\end{frame}
+
+% Слайд 3: Шаг 2
+\begin{frame}{Шаг 2. Жорданова клетка и ловушки матричной экспоненты}
+    \begin{enumerate}
+        \item \textbf{Вычисление $e^{At}$ для дефектной матрицы:} разложите матрицу на коммутирующие слагаемые $A = \lambda I + N$ и найдите фундаментальную матрицу:
+        \[
+            A = \begin{pmatrix} -2 & 1 \\ 0 & -2 \end{pmatrix}, \qquad \tilde{A} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}.
+        \]
+        \textit{Вопрос:} чем качественно отличается поведение траекторий при $\lambda = -2$ и при $\lambda = 0$?
+        \item \textbf{Проверка некоммутативности $e^{A+B} \neq e^A e^B$:} для матриц
+        \[
+            A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}
+        \]
+        вычислите явно $e^A$, $e^B$, произведение $e^A e^B$ и сравните с $e^{A+B}$ (используя свойство $(A+B)^2 = I$).
+    \end{enumerate}
+\end{frame}
+
+% Слайд 4: Шаг 3
+\begin{frame}{Шаг 3. Вывод дискретизации Zero-Order Hold (ZOH) для SSM}
+    Рассмотрим непрерывную управляемую LTI-систему на интервале $t \in [k\Delta t, (k+1)\Delta t)$ с кусочно-постоянным входом $x(t) \equiv x_k$:
+    \[
+        \dot{h}(t) = A h(t) + B x(t), \qquad y(t) = C h(t).
+    \]
+    \begin{enumerate}
+        \item \textbf{Интеграл Дюамеля:} запишите решение $h_{k+1} = h\big((k+1)\Delta t\big)$ через состояние $h_k = h(k\Delta t)$.
+        \item \textbf{Дискретные матрицы $(\bar{A}, \bar{B})$:} покажите, что при $\det A \neq 0$:
+        \[
+            \bar{A} = e^{A\Delta t}, \qquad \bar{B} = \left(\int_0^{\Delta t} e^{A\tau}\,d\tau\right) B = A^{-1}\left(e^{A\Delta t} - I\right) B.
+        \]
+        \item \textbf{Свёрточное представление:} выразите последовательность выходов $y_0, y_1, \dots, y_{L-1}$ при $h_0 = 0$ через дискретную свёртку $y = K * x$ и выпишите явный вид ядра $K$.
+    \end{enumerate}
+\end{frame}
+
+% Слайд 5: Шаг 4 (Python)
+\begin{frame}{Шаг 4. Матричная экспонента и транзиентный рост в Python}
+    \textbf{Задание 4.1. Ловушки \texttt{expm} и фазовые портреты:}
+    \begin{itemize}
+        \item Сравнить \texttt{scipy.linalg.expm(A * t)} и поэлементный \texttt{np.exp(A * t)} на матрице поворота; проверить $\det(e^{At}) = 1$ и некоммутативность $e^{A+B} \neq e^A e^B$.
+        \item Построить сетку $2 \times 2$ фазовых портретов (\texttt{streamplot}) для седла, устойчивого узла, центра и неустойчивого фокуса.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \textbf{Задание 4.2. Парадокс транзиентного роста ненормальных матриц:}
+    \[
+        A = \begin{pmatrix} -0.15 & 12 \\ 0 & -0.25 \end{pmatrix}, \qquad x_0 = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.
+    \]
+    \begin{itemize}
+        \item Убедиться, что $\operatorname{Re}(\lambda_{1,2}) < 0$, но норма $\|x(t)\|_2$ на $t \in [0, 35]$ сначала вырастает почти в $20$ раз.
+        \item Вычислить угол между собственными векторами (\texttt{np.linalg.eig}) и объяснить геометрическую причину всплеска.
+    \end{itemize}
+\end{frame}
+
+% Слайд 6: Шаг 5 (Python)
+\begin{frame}{Шаг 5. Прототип слоя S4: рекуррентность против FFT}
+    \begin{enumerate}
+        \item \textbf{Численно устойчивая дискретизация ZOH:} для устойчивой матрицы $A \in \mathbb{R}^{16 \times 16}$ ($A = -I + S$, $S^T = -S$) и шага $\Delta t = 0.05$ реализовать функцию вычисления $(\bar{A}, \bar{B})$ через \texttt{expm} и \texttt{np.linalg.solve} без явного обращения $A^{-1}$.
+        \item \textbf{Два режима вычисления выхода на последовательности длины $L = 2048$:}
+        \begin{itemize}
+            \item \textit{Рекуррентный режим (инференс, $\mathcal{O}(L)$):} пошаговый цикл $h_{k+1} = \bar{A}h_k + \bar{B}x_k$, $y_k = C h_k$.
+            \item \textit{Свёрточный режим (обучение, $\mathcal{O}(L\log L)$):} генерация ядра $K_m = C\bar{A}^m\bar{B}$ и быстрая свёртка через \texttt{np.fft.rfft} / \texttt{irfft}.
+        \end{itemize}
+        \item \textbf{Верификация:} проверить совпадение выходов через \texttt{np.allclose} и замерить ускорение FFT относительно цикла в Python.
+    \end{enumerate}
+\end{frame}
+
+% Слайд 7: Шаг 6 (Резерв)
+\begin{frame}{Шаг 6 (Резерв). Нестационарные системы (LTV) и спектральное искажение}
+    \begin{enumerate}
+        \item \textbf{Контрпример для $\dot{x} = A(t)x$ (мотивация Mamba):} для матрицы
+        \[
+            A(t) = \begin{pmatrix} 0 & 1 \\ t & 0 \end{pmatrix}, \qquad B(t) = \int_0^t A(\tau)\,d\tau = \begin{pmatrix} 0 & t \\ t^2/2 & 0 \end{pmatrix}
+        \]
+        вычислите коммутатор $[A(t), B(t)] = AB - BA$ и покажите, почему $x(t) = e^{B(t)}x_0$ не является решением ОДУ.
+        \item \textbf{Спектральное искажение в Python (Эйлер против ZOH):}
+        \begin{itemize}
+            \item Отобразить сетку из левой полуплоскости $\operatorname{Re}(\lambda) \le 0$ в плоскость собственных значений дискретного шага $\mu$:
+            \[
+                \mu_{\text{Euler}} = 1 + \lambda \Delta t \qquad \text{vs} \qquad \mu_{\text{ZOH}} = e^{\lambda \Delta t}.
+            \]
+            \item Проверить условие устойчивости $|\mu| < 1$ при увеличении шага $\Delta t$.
+        \end{itemize}
+    \end{enumerate}
+\end{frame}
+
+% Слайд 8: Контрольные ответы
+\begin{frame}{Ключи для самопроверки}
+    \begin{itemize}
+        \item \textbf{Шаг 1.1:} $\lambda_{1,2} = -1 \pm 2i$ (устойчивый фокус); $x(t) = 3e^{-t}\binom{\cos 2t}{-\sin 2t}$; в точке $(1,0)^T$ скорость $\dot{x} = (-1, -2)^T$ (по часовой стрелке).
+        \item \textbf{Шаг 1.2:} $A_1$ — центр ($\operatorname{tr}=0, \det=9$); $A_2$ — устойчивый узел ($\lambda = -3, -1$); $A_3$ — седло ($\det = -9 < 0$).
+        \item \textbf{Шаг 2.1:} $e^{At} = e^{-2t}\begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}$; при $\lambda = 0$ получаем $e^{\tilde{A}t} = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}$ (линейный рост).
+        \item \textbf{Шаг 2.2:} $e^A e^B = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix} \neq \begin{pmatrix} \cosh 1 & \sinh 1 \\ \sinh 1 & \cosh 1 \end{pmatrix} = e^{A+B}$.
+        \item \textbf{Шаг 3.3:} $y_k = \sum_{m=0}^{k} K_m x_{k-m}$, где $K_m = C \bar{A}^m \bar{B}$.
+        \item \textbf{Шаг 4.2:} угол между собственными векторами $\approx 0.48^\circ$ (почти коллинеарны), пик нормы $\|x(t)\|_2 \approx 19.7$ при $t \approx 5.1$.
+        \item \textbf{Шаг 6.1:} $[A(t), B(t)] = \begin{pmatrix} t^2/2 & 0 \\ 0 & -t^2/2 \end{pmatrix} \neq 0$.
+    \end{itemize}
+\end{frame}
+
+\end{document}
