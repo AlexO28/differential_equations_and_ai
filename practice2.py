@@ -92,6 +92,38 @@ def block_2_2_transient_growth():
     plt.show()
 
 
+def block_2_3_mini_s4():
+    rng = np.random.default_rng(42)
+    N = 16
+    L = 4096
+    dt = 0.02
+    M = rng.standard_normal((N, N))
+    S = 0.5 * (M - M.T)
+    A = -0.5 * np.eye(N) + S
+    B = rng.standard_normal((N, 1))
+    C = rng.standard_normal((1, N))
+
+    A_bar, B_bar = discretize_zoh(A, B, dt)
+
+    t = np.linspace(0, 10, L)
+    x = np.sin(2 * np.pi * 1.5 * t) + 0.3 * rng.standard_normal(L)
+
+    t0 = time.perf_counter()
+    y_rnn = run_ssm_recurrence(A_bar, B_bar, C, x)
+    t_rnn = (time.perf_counter() - t0) * 1000
+
+    t0 = time.perf_counter()
+    y_fft = run_ssm_fft(A_bar, B_bar, C, x)
+    t_fft = (time.perf_counter() - t0) * 1000
+
+    max_err = np.max(np.abs(y_rnn - y_fft))
+    print(f"Длина последовательности L = {L}, размер состояния N = {N}")
+    print(f"Время RNN (последовательно): {t_rnn:.2f} мс")
+    print(f"Время FFT (свёртка):        {t_fft:.2f} мс")
+    print(f"Максимальное расхождение:   {max_err:.2e}")
+    print(f"Совпадение np.allclose:     {np.allclose(y_rnn, y_fft)}")
+
+
 def discretize_zoh(A: np.ndarray, B: np.ndarray, dt: float):
     n = A.shape[0]
     A_bar = expm(A * dt)
@@ -125,38 +157,6 @@ def run_ssm_fft(A_bar: np.ndarray, B_bar: np.ndarray, C: np.ndarray, x: np.ndarr
     K_f = np.fft.rfft(K, n=n_fft)
     y = np.fft.irfft(X_f * K_f, n=n_fft)[:L]
     return y
-
-
-def block_2_3_mini_s4():
-    rng = np.random.default_rng(42)
-    N = 16
-    L = 4096
-    dt = 0.02
-    M = rng.standard_normal((N, N))
-    S = 0.5 * (M - M.T)
-    A = -0.5 * np.eye(N) + S
-    B = rng.standard_normal((N, 1))
-    C = rng.standard_normal((1, N))
-
-    A_bar, B_bar = discretize_zoh(A, B, dt)
-
-    t = np.linspace(0, 10, L)
-    x = np.sin(2 * np.pi * 1.5 * t) + 0.3 * rng.standard_normal(L)
-
-    t0 = time.perf_counter()
-    y_rnn = run_ssm_recurrence(A_bar, B_bar, C, x)
-    t_rnn = (time.perf_counter() - t0) * 1000
-
-    t0 = time.perf_counter()
-    y_fft = run_ssm_fft(A_bar, B_bar, C, x)
-    t_fft = (time.perf_counter() - t0) * 1000
-
-    max_err = np.max(np.abs(y_rnn - y_fft))
-    print(f"Длина последовательности L = {L}, размер состояния N = {N}")
-    print(f"Время RNN (последовательно): {t_rnn:.2f} мс")
-    print(f"Время FFT (свёртка):        {t_fft:.2f} мс")
-    print(f"Максимальное расхождение:   {max_err:.2e}")
-    print(f"Совпадение np.allclose:     {np.allclose(y_rnn, y_fft)}")
 
 
 def reserve_2_spectral_distortion():
