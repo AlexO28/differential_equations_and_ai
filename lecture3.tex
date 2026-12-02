@@ -1,0 +1,668 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+% Цвета в стиле ИТМО (как в Лекциях 1–2)
+\definecolor{itmoBlue}{RGB}{25, 70, 186}
+\definecolor{itmoDark}{RGB}{20, 30, 55}
+\definecolor{itmoPink}{RGB}{214, 40, 114}
+\definecolor{accentRed}{RGB}{230, 57, 70}
+\definecolor{accentTeal}{RGB}{42, 157, 143}
+\definecolor{lightBg}{RGB}{244, 246, 250}
+\definecolor{codeBg}{RGB}{246, 248, 252}
+\definecolor{codeGreen}{RGB}{34, 134, 58}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamercolor{structure}{fg=itmoBlue}
+\setbeamercolor{frametitle}{bg=itmoDark, fg=white}
+\setbeamercolor{title}{bg=itmoDark, fg=white}
+\setbeamercolor{palette primary}{bg=itmoDark, fg=white}
+\setbeamercolor{palette secondary}{bg=itmoDark, fg=white}
+\setbeamercolor{palette tertiary}{bg=itmoDark, fg=white}
+\setbeamercolor{block title}{bg=itmoBlue, fg=white}
+\setbeamercolor{block body}{bg=lightBg, fg=black}
+\setbeamercolor{block title alerted}{bg=accentRed, fg=white}
+\setbeamercolor{block body alerted}{bg=lightBg, fg=black}
+\setbeamercolor{block title example}{bg=accentTeal, fg=white}
+\setbeamercolor{block body example}{bg=lightBg, fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+% Настройка отображения кода Python с поддержкой кириллицы
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codeBg},
+    keywordstyle=\color{itmoBlue}\bfseries,
+    commentstyle=\color{codeGreen}\itshape,
+    stringstyle=\color{itmoPink},
+    frame=single,
+    rulecolor=\color{black!15},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    extendedchars=true,
+    escapeinside={(*@}{@*)},
+    literate=
+        {—}{{---}}1 {–}{{--}}1
+        {а}{{\selectfont\char224}}1 {б}{{\selectfont\char225}}1 {в}{{\selectfont\char226}}1
+        {г}{{\selectfont\char227}}1 {д}{{\selectfont\char228}}1 {е}{{\selectfont\char229}}1
+        {ё}{{\selectfont\char184}}1 {ж}{{\selectfont\char230}}1 {з}{{\selectfont\char231}}1
+        {и}{{\selectfont\char232}}1 {й}{{\selectfont\char233}}1 {к}{{\selectfont\char234}}1
+        {л}{{\selectfont\char235}}1 {м}{{\selectfont\char236}}1 {н}{{\selectfont\char237}}1
+        {о}{{\selectfont\char238}}1 {п}{{\selectfont\char239}}1 {р}{{\selectfont\char240}}1
+        {с}{{\selectfont\char241}}1 {т}{{\selectfont\char242}}1 {у}{{\selectfont\char243}}1
+        {ф}{{\selectfont\char244}}1 {х}{{\selectfont\char245}}1 {ц}{{\selectfont\char246}}1
+        {ч}{{\selectfont\char247}}1 {ш}{{\selectfont\char248}}1 {щ}{{\selectfont\char249}}1
+        {ъ}{{\selectfont\char250}}1 {ы}{{\selectfont\char251}}1 {ь}{{\selectfont\char252}}1
+        {э}{{\selectfont\char253}}1 {ю}{{\selectfont\char254}}1 {я}{{\selectfont\char255}}1
+        {А}{{\selectfont\char192}}1 {Б}{{\selectfont\char193}}1 {В}{{\selectfont\char194}}1
+        {Г}{{\selectfont\char195}}1 {Д}{{\selectfont\char196}}1 {Е}{{\selectfont\char197}}1
+        {Ё}{{\selectfont\char168}}1 {Ж}{{\selectfont\char198}}1 {З}{{\selectfont\char199}}1
+        {И}{{\selectfont\char200}}1 {Й}{{\selectfont\char201}}1 {К}{{\selectfont\char202}}1
+        {Л}{{\selectfont\char203}}1 {М}{{\selectfont\char204}}1 {Н}{{\selectfont\char205}}1
+        {О}{{\selectfont\char206}}1 {П}{{\selectfont\char207}}1 {Р}{{\selectfont\char208}}1
+        {С}{{\selectfont\char209}}1 {Т}{{\selectfont\char210}}1 {У}{{\selectfont\char211}}1
+        {Ф}{{\selectfont\char212}}1 {Х}{{\selectfont\char213}}1 {Ц}{{\selectfont\char214}}1
+        {Ч}{{\selectfont\char215}}1 {Ш}{{\selectfont\char216}}1 {Щ}{{\selectfont\char217}}1
+        {Ъ}{{\selectfont\char218}}1 {Ы}{{\selectfont\char219}}1 {Ь}{{\selectfont\char220}}1
+        {Э}{{\selectfont\char221}}1 {Ю}{{\selectfont\char222}}1 {Я}{{\selectfont\char223}}1
+}
+
+\title[Лекция 3. Численные методы ОДУ]{Как компьютер решает ОДУ: от Эйлера до Рунге — Кутты}
+\subtitle{Дискретизация потоков, геометрия ошибок, численная устойчивость и адаптивные солверы}
+\author{Алексей Валерианович Осипов\inst{1}}
+\institute{
+	\inst{1}
+	USETECH
+}
+\date{февраль 2027}
+
+\begin{document}
+
+% --- СЛАЙД 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.6cm}
+    \begin{center}
+        \includegraphics[height=0.28\textheight]{figures3/fig1_title.png}
+    \end{center}
+\end{frame}
+
+% --- СЛАЙД 2 ---
+\begin{frame}{Мостик из Лекции 2: зачем компьютеру численные солверы?}
+    В Лекции 2 мы научились точно решать автономные линейные системы с помощью матричной экспоненты $e^{At}$. При переходе к реальным задачам физики и ML картина меняется:
+
+    \vspace{-0.2cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{1. Линейный мир: $\dot{x} = Ax$}
+                Матрица $A$ постоянна.
+                \begin{itemize}
+                    \item Есть \textbf{точная замкнутая формула}: $x(t) = e^{At}x_0$.
+                    \item Эволюция с шагом $\Delta t$ задаётся линейным диффеоморфизмом $\Phi_{\Delta t} = e^{A\Delta t}$.
+                    \item Применимо только к LTI-системам.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{2. Нелинейный мир: $\dot{x} = f(t, x)$}
+                Правая часть произвольна (нелинейна).
+                \begin{itemize}
+                    \item В 99\% задач (задача трёх тел, Навье — Стокс, Neural ODE) \textbf{аналитического решения нет}.
+                    \item Непрерывный поток $\Phi_t$ неизвестен явно.
+                    \item Выход: строим дискретную аппроксимацию на сетке времени!
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.1cm}
+    \small
+    \textbf{Главная идея лекции:} заменить неизвестный точный поток $\Phi_h$ вычислимым \textbf{оператором численного шага} $\Psi_h : x_k \mapsto x_{k+1}$ на сетке $t_0 < t_1 < \dots < t_N$.
+\end{frame}
+
+% --- СЛАЙД 3 ---
+\begin{frame}{Постановка задачи дискретизации и карта методов}
+    \small
+    Рассмотрим задачу Коши на отрезке $[t_0, T]$ с шагом сетки $h_k = t_{k+1} - t_k$:
+    \[
+        \dot{x}(t) = f(t, x(t)), \qquad x(t_0) = x_0, \qquad x(t) \in \mathbb{R}^d.
+    \]
+    Мы ищем сеточную траекторию $x_0, x_1, \dots, x_N$ такую, что $x_k \approx x(t_k)$.
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{По использованию истории}
+                \begin{itemize}
+                    \item \textbf{Одношаговые:} $x_{k+1} = \Psi_h(t_k, x_k)$ — используют только текущую точку (Эйлер, Рунге — Кутта).
+                    \item \textbf{Многошаговые:} используют память $x_k, x_{k-1}, \dots, x_{k-m}$ (Адамс — Башфорт, BDF).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{По способу вычисления шага}
+                \begin{itemize}
+                    \item \textbf{Явные:} $x_{k+1}$ вычисляется прямой подстановкой (быстро, но условно устойчивы).
+                    \item \textbf{Неявные:} $x_{k+1}$ входит в правую часть — на каждом шаге решаем уравнение $G(x_{k+1}) = 0$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 4 ---
+\begin{frame}{Интегральный взгляд и явный метод Эйлера}
+    \small
+    Проинтегрируем ОДУ $\dot{x}(\tau) = f(\tau, x(\tau))$ на одном шаге $[t_k, t_{k+1}]$ длиной $h$:
+    \[
+        x(t_{k+1}) = x(t_k) + \int_{t_k}^{t_{k+1}} f(\tau, x(\tau))\,d\tau.
+    \]
+    Заменим подынтегральную функцию её значением на левом конце (\textbf{формула левых прямоугольников}):
+    \[
+        x_{k+1} = x_k + h f(t_k, x_k).
+    \]
+
+    \begin{columns}[T]
+        \begin{column}{0.44\textwidth}
+            \vspace{0.1cm}
+            \textbf{Геометрический смысл:}
+            \begin{itemize}
+                \item На каждом шаге мы двигаемся вдоль \textbf{касательного вектора} $f(t_k, x_k)$.
+                \item Если траектория искривляется, ломаная Эйлера начинает систематически сходить с истинной кривой.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.54\textwidth}
+            \begin{center}
+                \includegraphics[height=0.46\textheight]{figures3/fig2_euler_geometry.png}
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 5 ---
+\begin{frame}{Мостик в Deep Learning: ResNet как шаг метода Эйлера}
+    \small
+    Сравним формулу явного метода Эйлера для автономного ОДУ $\dot{x} = f(x, \theta(t))$ с архитектурой остаточной нейросети \textbf{ResNet} (He et al., 2016):
+
+    \vspace{0.15cm}
+    \begin{block}{Структурная эквивалентность (анонс Лекции 10: Neural ODE)}
+        \[
+            \underbrace{x_{k+1} = x_k + h \cdot f(x_k, \theta_k)}_{\text{Явный метод Эйлера (шаг } h\text{)}}
+            \qquad \Longleftrightarrow \qquad
+            \underbrace{x_{k+1} = x_k + \mathcal{F}(x_k, W_k)}_{\text{Residual Block (шаг } h = 1\text{)}}.
+        \]
+    \end{block}
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Почему skip-connections спасли Deep Learning?}
+                Якобиан одного слоя равен $\frac{\partial x_{k+1}}{\partial x_k} = I + h \frac{\partial f}{\partial x_k}$. При малом $h$ собственные числа близки к $1$ — градиенты не затухают даже в сети из 1000 слоёв!
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Предельный переход $h \to 0$}
+                Если устремить число слоёв $L \to \infty$, а шаг $h \to 0$, дискретная нейросеть превращается в непрерывное ОДУ $\dot{x}(t) = f(x(t), \theta(t))$ — \textbf{Neural ODE} (Chen et al., 2018).
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 6 ---
+\begin{frame}{Неявный Эйлер, метод трапеций и метод Хойна (RK2)}
+    \small
+    Как улучшить аппроксимацию интеграла $\int_{t_k}^{t_{k+1}} f(\tau, x(\tau))\,d\tau$?
+    \begin{enumerate}
+        \item \textbf{Неявный (обратный) метод Эйлера} (правые прямоугольники):
+        \[
+            x_{k+1} = x_k + h f(t_{k+1}, x_{k+1}).
+        \]
+        \item \textbf{Метод трапеций (Кранка — Николсон):} среднее наклонов в начале и конце шага:
+        \[
+            x_{k+1} = x_k + \frac{h}{2}\Big(f(t_k, x_k) + f(t_{k+1}, x_{k+1})\Big).
+        \]
+    \end{enumerate}
+
+    \begin{exampleblock}{Трюк предиктор-корректор: явный метод Хойна (RK2)}
+        Неизвестное $x_{k+1}$ внутри правой части метода трапеций заменяем грубым прогнозом явного Эйлера $\tilde{x}_{k+1} = x_k + h f(t_k, x_k)$:
+        \[
+            k_1 = f(t_k, x_k), \qquad k_2 = f(t_k + h, x_k + h k_1), \qquad x_{k+1} = x_k + \frac{h}{2}(k_1 + k_2).
+        \]
+    \end{exampleblock}
+\end{frame}
+
+% --- СЛАЙД 7 ---
+\begin{frame}{Классический метод Рунге — Кутты 4-го порядка (RK4)}
+    \small
+    Если вместо формулы трапеций взять квадратурную формулу \textbf{Симпсона}, мы получим самый знаменитый в вычислительной математике метод — \textbf{классический RK4}.
+
+    \vspace{0.15cm}
+    \begin{block}{Алгоритм одного шага RK4 (4 «разведки» наклона внутри $[t_k, t_{k+1}]$)}
+        \begin{align*}
+            k_1 &= f(t_k, x_k) && \text{(наклон в начале интервала)} \\
+            k_2 &= f\!\left(t_k + \frac{h}{2},\; x_k + \frac{h}{2}k_1\right) && \text{(первый прогноз наклона в середине)} \\
+            k_3 &= f\!\left(t_k + \frac{h}{2},\; x_k + \frac{h}{2}k_2\right) && \text{(уточнённый прогноз наклона в середине)} \\
+            k_4 &= f(t_k + h,\; x_k + h k_3) && \text{(прогноз наклона в конце интервала)}
+        \end{align*}
+        \[
+            x_{k+1} = x_k + \frac{h}{6}\big(k_1 + 2k_2 + 2k_3 + k_4\big).
+        \]
+    \end{block}
+\end{frame}
+
+% --- СЛАЙД 8 ---
+\begin{frame}{Универсальный язык солверов: таблицы Бутчера}
+    \small
+    Любой $s$-стадийный метод Рунге — Кутты задаётся матрицей $A = (a_{ij})$, весами $b = (b_i)$ и узлами $c = (c_i)$:
+    \[
+        k_i = f\!\left(t_k + c_i h,\; x_k + h \sum_{j=1}^s a_{ij} k_j\right), \qquad x_{k+1} = x_k + h \sum_{i=1}^s b_i k_i, \qquad \begin{array}{c|c} c & A \\ \hline & b^T \end{array}.
+    \]
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.28\textwidth}
+            \begin{block}{Явный Эйлер ($s=1$)}
+                \[
+                    \begin{array}{c|c}
+                        0 & 0 \\
+                        \hline
+                        & 1
+                    \end{array}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Метод Хойна ($s=2$)}
+                \[
+                    \begin{array}{c|cc}
+                        0 & 0 & 0 \\
+                        1 & 1 & 0 \\
+                        \hline
+                        & 1/2 & 1/2
+                    \end{array}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.36\textwidth}
+            \begin{block}{Классический RK4 ($s=4$)}
+                \[
+                    \begin{array}{c|cccc}
+                        0 & 0 & 0 & 0 & 0 \\
+                        1/2 & 1/2 & 0 & 0 & 0 \\
+                        1/2 & 0 & 1/2 & 0 & 0 \\
+                        1 & 0 & 0 & 1 & 0 \\
+                        \hline
+                        & 1/6 & 1/3 & 1/3 & 1/6
+                    \end{array}
+                \]
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \textbf{Признак явности:} матрица $A$ строго нижнетреугольная ($a_{ij} = 0$ при $j \ge i$). Если есть ненулевые элементы на диагонали или выше — метод неявный.
+\end{frame}
+
+% --- СЛАЙД 9 ---
+\begin{frame}[fragile]{Реализация на Python и взгляд на многошаговые методы}
+    \vspace{-0.2cm}
+    \small
+\begin{lstlisting}
+def euler_step(f, t, x, h):
+    return x + h * f(t, x)
+
+def rk4_step(f, t, x, h):
+    k1 = f(t, x)
+    k2 = f(t + 0.5 * h, x + 0.5 * h * k1)
+    k3 = f(t + 0.5 * h, x + 0.5 * h * k2)
+    k4 = f(t + h, x + h * k3)
+    return x + (h / 6.0) * (k1 + 2*k2 + 2*k3 + k4)
+\end{lstlisting}
+
+    \vspace{-0.3cm}
+    \begin{exampleblock}{Альтернатива: многошаговые методы Адамса — Башфорта}
+        Вместо 4 вызовов $f$ на каждом шаге можно использовать уже посчитанные значения из прошлого:
+        \[
+            x_{k+1} = x_k + h\left(\frac{3}{2}f(t_k, x_k) - \frac{1}{2}f(t_{k-1}, x_{k-1})\right) \quad (\text{2-й порядок за \textbf{1} вызов } f!).
+        \]
+        \emph{Минусы:} требуют разгона на первом шаге и плохо переносят резкую смену шага $h_k$. Активно применяются в диффузионных солверах (PNDM, DPM-Solver).
+    \end{exampleblock}
+\end{frame}
+
+% --- СЛАЙД 10 ---
+\begin{frame}{Разложение Тейлора и локальная ошибка усечения (LTE)}
+    \small
+    Разложим точное решение $x(t_k + h)$ в ряд Тейлора вокруг точки $t_k$:
+    \[
+        x(t_k + h) = x(t_k) + h \dot{x}(t_k) + \frac{h^2}{2}\ddot{x}(t_k) + \frac{h^3}{6}\dddot{x}(t_k) + \dots
+    \]
+    Учитывая $\dot{x} = f(t, x)$ и $\ddot{x} = f_t + f_x f$, сравним точный шаг с численным оператором $\Psi_h$:
+
+    \begin{block}{Определение: локальная ошибка усечения (Local Truncation Error)}
+        Ошибка, совершаемая за \textbf{один} шаг из точного состояния $x(t_k)$:
+        \[
+            \tau_{k+1} := x(t_k + h) - \Psi_h\big(t_k, x(t_k)\big) = O(h^{p+1}).
+        \]
+        Число $p \in \mathbb{N}$ называется \textbf{порядком точности} численного метода.
+    \end{block}
+
+    \begin{itemize}
+        \item \textbf{Явный Эйлер:} $x_{k+1} = x_k + h f_k \implies \tau_{k+1} = \frac{h^2}{2}\ddot{x}(\xi) = O(h^2) \implies p = 1$.
+        \item \textbf{Метод Хойна (RK2):} сокращает член $h^2 \implies \tau_{k+1} = O(h^3) \implies p = 2$.
+        \item \textbf{Классический RK4:} сокращает члены до $h^4 \implies \tau_{k+1} = O(h^5) \implies p = 4$.
+    \end{itemize}
+\end{frame}
+
+% --- СЛАЙД 11 ---
+\begin{frame}{Почему глобальная ошибка на порядок ниже локальной?}
+    \small
+    Нас интересует \textbf{глобальная ошибка} в конце отрезка $[t_0, T]$: $E_N := \|x(T) - x_N\|$.
+
+    \vspace{0.15cm}
+    \begin{alertblock}{Механизм накопления ошибок на отрезке длины $T$}
+        Чтобы пройти отрезок длины $T$ с шагом $h$, компьютер делает $N = \frac{T - t_0}{h}$ шагов.
+        \begin{itemize}
+            \item На каждом шаге добавляется новая локальная ошибка порядка $C h^{p+1}$.
+            \item Старые ошибки усиливаются потоком не более чем в $e^{LT}$ раз (по лемме Гронуолла, где $L$ — константа Липшица функции $f$).
+        \end{itemize}
+        \[
+            E_N \le \frac{e^{L(T - t_0)} - 1}{L} \cdot C h^p = O(h^p).
+        \]
+    \end{alertblock}
+
+    \vspace{0.1cm}
+    \textbf{Практический вывод:} если уменьшить шаг $h$ в \textbf{10 раз}:
+    \begin{itemize}
+        \item ошибка метода Эйлера ($p=1$) уменьшится в $10^1 = \mathbf{10}$ раз;
+        \item ошибка метода Хойна ($p=2$) уменьшится в $10^2 = \mathbf{100}$ раз;
+        \item ошибка метода RK4 ($p=4$) уменьшится в $10^4 = \mathbf{10\,000}$ раз!
+    \end{itemize}
+\end{frame}
+
+% --- СЛАЙД 12 ---
+\begin{frame}{Бюджет вычислений (NFE): Эйлер с малым шагом vs RK4}
+    \small
+    В реальных задачах (физика, Neural ODE, диффузия) 99\% времени тратится на вычисление функции $f(t, x)$. Поэтому методы сравнивают при равном бюджете \textbf{NFE} (\emph{Number of Function Evaluations}).
+
+    \vspace{0.15cm}
+    \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{l c c c c}
+            \toprule
+            \textbf{Метод} & \textbf{Вызовов $f$ на шаг} & \textbf{Шагов на $1000$ NFE} & \textbf{Шаг $h$ на $[0, 1]$} & \textbf{Ожидаемая ошибка $O(h^p)$} \\
+            \midrule
+            Явный Эйлер ($p=1$) & $1$ & $1000$ & $1.0 \cdot 10^{-3}$ & $\sim 10^{-3}$ \\
+            Метод Хойна ($p=2$) & $2$ & $500$ & $2.0 \cdot 10^{-3}$ & $\sim 4 \cdot 10^{-6}$ \\
+            \textbf{Классический RK4 ($p=4$)} & $\mathbf{4}$ & $\mathbf{250}$ & $\mathbf{4.0 \cdot 10^{-3}}$ & $\mathbf{\sim 2.5 \cdot 10^{-10}}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \vspace{0.15cm}
+    \begin{exampleblock}{Главный вывод}
+        За то же самое процессорное время ($1000$ вызовов правой части) RK4 даёт ответ на \textbf{7 порядков точнее}, чем метод Эйлера с вчетверо более мелким шагом!
+    \end{exampleblock}
+\end{frame}
+
+% --- СЛАЙД 13 ---
+\begin{frame}{Эксперимент: график сходимости и барьер машинной точности}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.44\textwidth}
+            \textbf{Как проверить свой код солвера?}
+            \begin{itemize}
+                \item Строим график $\log_{10} E_N$ от $\log_{10} h$: так как $E_N \approx C h^p$, получаем прямую $\log E_N \approx \log C + p \log h$ с наклоном $p \in \{1, 2, 4\}$.
+                \item \textbf{Осторожно, сверхмалый шаг!} При $h < 10^{-4}$ для RK4 ошибка начинает \textbf{расти} как $\varepsilon_{\text{mach}} / h$ из-за округления \texttt{float64} ($\varepsilon_{\text{mach}} \approx 2.2 \cdot 10^{-16}$).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.54\textwidth}
+            \begin{center}
+                \includegraphics[height=0.64\textheight]{figures3/fig3_convergence_loglog.png}
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 14 ---
+\begin{frame}{Численная устойчивость и тестовое уравнение Далквиста}
+    \small
+    Вспомним Лекцию 2: линеаризация любой системы $\dot{x} = Jx$ в собственном базисе сводится к скалярному \textbf{тестовому уравнению Далквиста}:
+    \[
+        \dot{x}(t) = \lambda x(t), \qquad x(0) = x_0, \qquad \lambda \in \mathbb{C}, \quad \operatorname{Re}(\lambda) \le 0.
+    \]
+    Применяя одношаговый метод с шагом $h$ и вводя безразмерный параметр $z := \lambda h \in \mathbb{C}$, получаем геометрическую прогрессию:
+    \[
+        x_{k+1} = R(z) x_k \implies x_k = \big(R(z)\big)^k x_0.
+    \]
+
+    \begin{block}{Функция устойчивости $R(z)$ (рациональная или полиномиальная аппроксимация $e^z$)}
+        \begin{itemize}
+            \item \textbf{Явный Эйлер:} $x_{k+1} = x_k + h\lambda x_k = (1 + z)x_k \implies R(z) = 1 + z$.
+            \item \textbf{RK4:} $R(z) = 1 + z + \frac{z^2}{2!} + \frac{z^3}{3!} + \frac{z^4}{4!}$ (отрезок ряда Тейлора для $e^z$).
+            \item \textbf{Неявный Эйлер:} $x_{k+1} = x_k + h\lambda x_{k+1} \implies R(z) = \frac{1}{1 - z}$ (аппроксимация Паде).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% --- СЛАЙД 15 ---
+\begin{frame}{Почему явный метод Эйлера «взрывается» на большом шаге?}
+    \small
+    Точное решение при $\operatorname{Re}(\lambda) < 0$ монотонно затухает: $|x(t_k)| = |x_0|e^{\operatorname{Re}(\lambda)t_k} \to 0$. Численное решение не уходит на бесконечность только при условии \textbf{абсолютной устойчивости}:
+    \[
+        |R(z)| \le 1.
+    \]
+    Для явного Эйлера при вещественном $\lambda < 0$:
+    \[
+        -1 \le 1 + \lambda h \le 1 \iff -2 \le \lambda h \le 0 \iff h \le \frac{2}{|\lambda|}.
+    \]
+
+    \begin{alertblock}{Наглядный пример: $\dot{x} = -10x$, $x_0 = 1$ (критический шаг $h_{\text{crit}} = 2 / 10 = 0.2$)}
+        \begin{itemize}
+            \item $h = 0.15 \implies R = -0.5 \implies x_k = (-0.5)^k$: осциллирует, но затухает к нулю.
+            \item $h = 0.20 \implies R = -1.0 \implies x_k = (-1)^k$: паразитные незатухающие колебания $+1, -1, +1, \dots$
+            \item $h = 0.25 \implies R = -1.5 \implies x_k = (-1.5)^k \to \pm\infty$: \textbf{численный взрыв} (при истинном $x(t) = e^{-10t} \approx 0$)!
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% --- СЛАЙД 16 ---
+\begin{frame}{Области абсолютной устойчивости на комплексной плоскости}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            Множество $\mathcal{S} = \{z \in \mathbb{C} : |R(z)| \le 1\}$ называется \textbf{областью абсолютной устойчивости}:
+            \begin{itemize}
+                \item \textbf{Явный Эйлер:} круг $|1 + z| \le 1$ (не содержит мнимую ось!).
+                \item \textbf{RK4:} заметно шире, захватывает отрезок мнимой оси $[-2.83i, 2.83i]$.
+                \item \textbf{Неявный Эйлер:} вся плоскость вне круга $|1 - z| < 1$ — включает \textbf{всю левую полуплоскость} $\operatorname{Re} z \le 0$ (\textbf{A-устойчивость}, Лекция 4).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \begin{center}
+                \includegraphics[height=0.65\textheight]{figures3/fig4_stability_regions.png}
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 17 ---
+\begin{frame}{Физическая ловушка: нарушение закона сохранения энергии}
+    \small
+    Рассмотрим гармонический осциллятор $\ddot{q} + \omega^2 q = 0$ ($\dot{q} = p,\; \dot{p} = -\omega^2 q$). Собственные значения матрицы системы чисто мнимые: $\lambda_{1,2} = \pm i\omega$, то есть $z = \pm i\omega h$ лежит строго на \textbf{мнимой оси}.
+
+    \vspace{0.15cm}
+    \begin{alertblock}{Энергетическая катастрофа явного метода Эйлера}
+        На мнимой оси для явного Эйлера при \textbf{любом} шаге $h > 0$:
+        \[
+            |R(i\omega h)| = |1 + i\omega h| = \sqrt{1 + (\omega h)^2} > 1.
+        \]
+        Полная механическая энергия системы экспоненциально накачивается из воздуха:
+        \[
+            E_k = \frac{1}{2}\big(p_k^2 + \omega^2 q_k^2\big) = \big(1 + (\omega h)^2\big)^k E_0 \xrightarrow{k \to \infty} +\infty!
+        \]
+    \end{alertblock}
+
+    \vspace{0.1cm}
+    \textbf{Анонс семинара 3 (задача двух тел):} в явном Эйлере планета срывается с орбиты по раскручивающейся спирали, а в неявном Эйлере падает на звезду. Для гамильтоновых систем в физике используют \textbf{симплектические интеграторы} (Verlet / Leapfrog).
+\end{frame}
+
+% --- СЛАЙД 18 ---
+\begin{frame}{Визуальное сравнение солверов на осцилляторе}
+    \begin{center}
+        \includegraphics[height=0.72\textheight]{figures3/fig5_energy_drift.png}
+    \end{center}
+\end{frame}
+
+% --- СЛАЙД 19 ---
+\begin{frame}{Зачем нужен переменный шаг $h_k$?}
+    \small
+    До сих пор мы считали шаг $h = \text{const}$ постоянным. В реальных системах масштаб времени меняется вдоль траектории на порядки:
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Примеры неравномерной динамики}
+                \begin{itemize}
+                    \item \textbf{Орбита кометы (задача двух тел):} вблизи звезды (перигелий) скорость огромна и орбита резко поворачивает; вдали (афелий) движение почти прямолинейное и медленное.
+                    \item \textbf{Импульсы в нейронах / резкие фронты:} 95\% времени система спит, 5\% — быстрый скачок.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Дилемма фиксированного шага $h$}
+                \begin{itemize}
+                    \item Сделаешь $h$ большим — солвер «промахнётся» мимо перигелия и потеряет точность.
+                    \item Сделаешь $h$ мелким — потратишь 95\% процессорного времени впустую на скучных участках.
+                    \item \textbf{Решение:} адаптивный выбор шага $h_k$ на лету!
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% --- СЛАЙД 20 ---
+\begin{frame}{Вложенные методы Рунге — Кутты: Dormand — Prince (RK45)}
+    \small
+    \textbf{Главная проблема:} как оценить локальную ошибку $\tau_{k+1} = x(t_{k+1}) - x_{k+1}$, если истинное решение $x(t_{k+1})$ нам неизвестно?
+
+    \vspace{0.15cm}
+    \begin{block}{Идея вложенных пар (Embedded Runge — Kutta)}
+        На одном шаге строим \textbf{два} приближения разного порядка — $p=4$ ($x_{k+1}$) и $\hat{p}=5$ ($\hat{x}_{k+1}$), используя \textbf{общие} промежуточные стадии $k_1, \dots, k_7$:
+        \[
+            x_{k+1} = x_k + h \sum_{i=1}^7 b_i k_i \quad (O(h^5)), \qquad
+            \hat{x}_{k+1} = x_k + h \sum_{i=1}^7 \hat{b}_i k_i \quad (O(h^6)).
+        \]
+        Тогда их разность служит бесплатной оценкой ошибки:
+        \[
+            \text{err} := \|\hat{x}_{k+1} - x_{k+1}\| = O(h^5).
+        \]
+    \end{block}
+
+    \textbf{Трюк FSAL (First Same As Last):} в схеме Dormand — Prince (стандарт \texttt{RK45} в SciPy и MATLAB) последняя стадия $k_7$ текущего шага совпадает с $k_1$ следующего, поэтому реальная цена шага — всего \textbf{6 вызовов $f$}!
+\end{frame}
+
+% --- СЛАЙД 21 ---
+\begin{frame}{Математика автоматического управления шагом $h_{\text{new}}$}
+    \small
+    Пользователь задаёт два порога точности: относительный \texttt{rtol} и абсолютный \texttt{atol}.
+
+    \begin{enumerate}
+        \item \textbf{Допуск по каждой координате $i = 1, \dots, d$:}
+        \[
+            \text{tol}_i = \text{atol} + \text{rtol} \cdot \max\big(|x_{k,i}|,\, |x_{k+1,i}|\big).
+        \]
+        \item \textbf{Нормированная среднеквадратичная ошибка:}
+        \[
+            E = \sqrt{\frac{1}{d} \sum_{i=1}^d \left(\frac{\hat{x}_{k+1,i} - x_{k+1,i}}{\text{tol}_i}\right)^2}.
+        \]
+        \item \textbf{Принятие или откат шага:}
+        \begin{itemize}
+            \item Если $E \le 1$: шаг \textbf{принят}, переходим к $t_{k+1}$ и увеличиваем следующий шаг.
+            \item Если $E > 1$: шаг \textbf{отбрасывается}, уменьшаем $h$ и пересчитываем шаг заново.
+        \end{itemize}
+        \item \textbf{Формула оптимального шага} (так как $E \propto h^{p+1}$, где $p=4$, с коэффициентом запаса $0.9$):
+        \[
+            h_{\text{new}} = 0.9 \cdot h \cdot E^{-1/5} \quad (\text{с ограничением } 0.2 h \le h_{\text{new}} \le 5 h).
+        \]
+    \end{enumerate}
+\end{frame}
+
+% --- СЛАЙД 22 ---
+\begin{frame}[fragile]{Анатомия \texttt{scipy.integrate.solve\_ivp} и типичные ошибки}
+    \vspace{-0.2cm}
+    \small
+\begin{lstlisting}
+from scipy.integrate import solve_ivp
+
+def harmonic(t, y, omega=2.0):
+    q, p = y
+    return [p, -omega**2 * q]
+
+t_grid = np.linspace(0, 10, 500)
+sol = solve_ivp(
+    harmonic, t_span=(0, 10), y0=[1.0, 0.0],
+    method="RK45", t_eval=t_grid, rtol=1e-8, atol=1e-10
+)
+\end{lstlisting}
+    \vspace{-0.3cm}
+    \begin{alertblock}{Две классические ошибки при работе с \texttt{solve\_ivp}}
+        \begin{itemize}
+            \item \textbf{Забыть \texttt{t\_eval}:} без него солвер вернёт только свои внутренние адаптивные узлы (их может оказаться всего 8 на весь отрезок!), и график получится ломаным — хотя в этих 8 точках ответ сверхточный.
+            \item \textbf{Оставить \texttt{rtol=1e-3, atol=1e-6} по умолчанию} в задачах физики: на длинном горизонте накопится заметный дрейф энергии.
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% --- СЛАЙД 23 ---
+\begin{frame}{Чек-лист инженера: какой солвер выбрать под задачу?}
+    \small
+    \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{1.28}
+        \begin{tabular}{p{4.3cm} p{3.2cm} p{5.5cm}}
+            \toprule
+            \textbf{Класс задачи} & \textbf{Рекомендуемый метод} & \textbf{Почему именно он?} \\
+            \midrule
+            \textbf{Обычная гладкая система} (прототип, физика на среднем отрезке) & \texttt{RK45} (Dormand — Prince) & Оптимальный баланс скорости и точности (4-й/5-й порядок + FSAL). \\
+            \midrule
+            \textbf{Сверхвысокая точность} (небесная механика, эталоны) & \texttt{DOP853} & Вложенный метод 8-го порядка: доходит до машинной точности за малое число шагов. \\
+            \midrule
+            \textbf{Жёсткие системы} (химия, быстрые и медленные моды) & \texttt{Radau} / \texttt{BDF} & A-устойчивые неявные методы (тема следующей Лекции 4). \\
+            \midrule
+            \textbf{Гамильтоновы системы} (орбиты, молекулярная динамика) & Verlet / Leapfrog & Симплектический интегратор: энергия осциллирует в узком коридоре без дрейфа. \\
+            \midrule
+            \textbf{Генеративные модели} (Diffusion, Flow Matching) & Эйлер / Хойн / DPM-Solver & Фиксированный бюджет шагов (10–50 NFE) ради предсказуемого батчинга на GPU. \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% --- СЛАЙД 24 ---
+\begin{frame}{Резюме лекции и переход к практике}
+    \small
+    \begin{itemize}
+        \item \textbf{Дискретизация потока:} одношаговые методы заменяют неизвестный поток $\Phi_h$ оператором шага $\Psi_h$; явный метод Эйлера структурно совпадает с остаточным блоком \textbf{ResNet}.
+        \item \textbf{Цена точности:} локальная ошибка $O(h^{p+1})$ накапливается в глобальную $O(h^p)$. По критерию «точность за один вызов $f$» (NFE) метод \textbf{RK4} на порядки превосходит метод Эйлера.
+        \item \textbf{Численная устойчивость:} определяется областью $|R(\lambda h)| \le 1$. На быстрых затухающих модах ($\lambda < 0$) большой шаг вызывает взрыв, а на осцилляторах ($\lambda = \pm i\omega$) явный Эйлер нарушает закон сохранения энергии.
+        \item \textbf{Адаптивность:} вложенные схемы (\texttt{RK45}) оценивают ошибку по разности методов 4-го и 5-го порядков и автоматически подстраивают шаг $h_k$.
+    \end{itemize}
+
+    \vspace{0.15cm}
+    \begin{block}{На семинаре 3}
+        Напишем с нуля Эйлера и RK4 для орбитальной механики (задача двух тел), экспериментально измерим порядок сходимости $p$, построим график дрейфа энергии $E(t)$ и сравним свою реализацию с \texttt{scipy.integrate.solve\_ivp}.
+    \end{block}
+\end{frame}
+
+\end{document}
